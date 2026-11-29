@@ -1,0 +1,52 @@
+{
+  "id": "ga4",
+  "name": "Google Analytics 4",
+  "description": "通过 Google OAuth 查询 GA4 报表与配置，确认后管理配置和成员权限。",
+  "pe": "GA4 数据只在用户要求时查询。先用 list_properties 确定可访问的属性，再用 metadata 发现该属性的维度和指标。报表请求使用 Google Analytics Data API 的 JSON 格式，必要时用 check_compatibility 检查兼容性。明确日期范围、指标定义和数据延迟；结果可能受阈值、采样与配额影响。不要把估算值说成精确总数。通用资源读取只用于用户明确要求的 GA4 配置，不读取 Measurement Protocol 密钥。写入前说明目标资源、变更字段和影响；App 会逐次请求用户确认。",
+  "version": "1.0.0",
+  "files": {"main.js":"main.js"},
+  "networkHosts": ["analyticsdata.googleapis.com", "analyticsadmin.googleapis.com"],
+  "oauth": {
+    "provider":"ga4",
+    "clientID":"737736051652-9vhj6cnb2sq0p3t0e28ackjov4blfk12.apps.googleusercontent.com",
+    "authorizationURL":"https://oauth.myservers.plus/ga4/authorize",
+    "tokenURL":"https://oauth.myservers.plus/ga4/token",
+    "redirectURL":"https://oauth.myservers.plus/ga4",
+    "callbackURL":"cuebo://plugin-auth/ga4",
+    "scope":"https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/analytics.manage.users",
+    "authorizationParameters":{"access_type":"offline","prompt":"consent"},
+    "consentDisclosure":{
+      "zh-Hans":"连接 Google Analytics 后，Cuebo 可按你的要求读取有权访问的 GA4 属性、报表、配置和访问权限信息，并在你逐项批准后修改配置或成员权限。相关结果可能发送给你配置的模型服务商以完成分析。OAuth 中转服务只交换和刷新令牌，不保存分析数据；令牌保存在本机钥匙串。你可以随时断开连接。",
+      "en":"After you connect Google Analytics, Cuebo can read GA4 properties, reports, configuration, and access information that your account can view, and change configuration or user access only after your approval for each action. Relevant results may be sent to your selected model provider. The OAuth relay only exchanges and refreshes tokens; it does not store Analytics data. Tokens are stored in the iOS Keychain. You can disconnect at any time."
+    },
+    "privacyURL":"https://oauth.myservers.plus/privacy",
+    "tokenField":"token",
+    "apiHosts":["analyticsdata.googleapis.com", "analyticsadmin.googleapis.com"]
+  },
+  "config":[
+    {"id":"token","title":"Google Analytics 授权令牌","type":"secret","required":true},
+    {"id":"property_id","title":"默认 GA4 属性 ID（可选）","type":"text","required":false}
+  ],
+  "tools":[
+    {"name":"list_properties","displayName":{"zh-Hans":"列出分析属性","en":"List Analytics properties"},"description":"列出当前 Google 账号可访问的 GA4 账号和属性，返回属性 ID 与下一页令牌。","parameters":{"page_size":{"type":"number"},"page_token":{"type":"string"}}},
+    {"name":"get_property","displayName":{"zh-Hans":"查看属性配置","en":"Get property"},"description":"读取 GA4 属性的名称、时区、币种和配置。","parameters":{"property_id":{"type":"string"}}},
+    {"name":"list_streams","displayName":{"zh-Hans":"列出数据流","en":"List data streams"},"description":"列出属性的数据流及其平台信息。","parameters":{"property_id":{"type":"string"},"page_token":{"type":"string"}}},
+    {"name":"metadata","displayName":{"zh-Hans":"查找指标和维度","en":"Find metrics and dimensions"},"description":"查找当前属性支持的指标、维度和自定义定义；可用搜索词缩小结果。","parameters":{"property_id":{"type":"string"},"search":{"type":"string"}}},
+    {"name":"run_report","displayName":{"zh-Hans":"查询分析报表","en":"Run Analytics report"},"description":"运行 GA4 标准报表，支持日期范围、指标、维度、过滤、排序、分页和同期比较；request_json 为 Google RunReportRequest JSON。","parameters":{"property_id":{"type":"string"},"request_json":{"type":"string","required":true}}},
+    {"name":"run_realtime","displayName":{"zh-Hans":"查询实时数据","en":"Run realtime report"},"description":"查询 GA4 实时用户和事件；request_json 为 RunRealtimeReportRequest JSON。","parameters":{"property_id":{"type":"string"},"request_json":{"type":"string","required":true}}},
+    {"name":"run_pivot","displayName":{"zh-Hans":"查询透视报表","en":"Run pivot report"},"description":"运行 GA4 透视报表；request_json 为 RunPivotReportRequest JSON。","parameters":{"property_id":{"type":"string"},"request_json":{"type":"string","required":true}}},
+    {"name":"run_funnel","displayName":{"zh-Hans":"查询漏斗报表","en":"Run funnel report"},"description":"运行 GA4 漏斗报表，使用仍处于 alpha 的 Google API；request_json 为 RunFunnelReportRequest JSON。","parameters":{"property_id":{"type":"string"},"request_json":{"type":"string","required":true}}},
+    {"name":"batch_reports","displayName":{"zh-Hans":"批量查询报表","en":"Batch reports"},"description":"一次运行最多五个标准报表；request_json 为 BatchRunReportsRequest JSON。","parameters":{"property_id":{"type":"string"},"request_json":{"type":"string","required":true}}},
+    {"name":"batch_pivots","displayName":{"zh-Hans":"批量查询透视报表","en":"Batch pivot reports"},"description":"一次运行最多五个透视报表；request_json 为 BatchRunPivotReportsRequest JSON。","parameters":{"property_id":{"type":"string"},"request_json":{"type":"string","required":true}}},
+    {"name":"check_compatibility","displayName":{"zh-Hans":"检查指标兼容性","en":"Check compatibility"},"description":"检查一组 GA4 指标、维度和过滤条件能否用于同一报表；request_json 为 CheckCompatibilityRequest JSON。","parameters":{"property_id":{"type":"string"},"request_json":{"type":"string","required":true}}},
+    {"name":"run_access_report","displayName":{"zh-Hans":"查询数据访问记录","en":"Run access report"},"description":"管理员查询 GA4 数据访问记录；request_json 为 RunAccessReportRequest JSON。","parameters":{"property_id":{"type":"string"},"request_json":{"type":"string","required":true}}},
+    {"name":"run_account_access_report","displayName":{"zh-Hans":"查询账号访问记录","en":"Run account access report"},"description":"管理员查询整个 GA4 账号的数据访问记录；request_json 为 RunAccessReportRequest JSON。","parameters":{"account_id":{"type":"string","required":true},"request_json":{"type":"string","required":true}}},
+    {"name":"search_change_history","displayName":{"zh-Hans":"搜索配置变更记录","en":"Search change history"},"description":"搜索 GA4 账号或属性的配置变更历史；request_json 为 SearchChangeHistoryEventsRequest JSON。","parameters":{"account_id":{"type":"string","required":true},"request_json":{"type":"string","required":true}}},
+    {"name":"read_admin","displayName":{"zh-Hans":"读取分析配置","en":"Read Analytics config"},"description":"读取 GA4 Admin API v1beta/v1alpha 的账号、属性、数据流、自定义定义、关联和访问权限等资源；path 为 accounts/123 或 properties/456/dataStreams，query_json 可选。","parameters":{"path":{"type":"string","required":true},"version":{"type":"string"},"query_json":{"type":"string"}}},
+    {"name":"read_data","displayName":{"zh-Hans":"读取高级分析资源","en":"Read advanced data"},"description":"读取 GA4 Data API v1alpha/v1beta 的属性配额、受众列表或异步报表任务等资源；resource 为相对路径。","parameters":{"property_id":{"type":"string"},"resource":{"type":"string","required":true},"version":{"type":"string"},"page_token":{"type":"string"}}},
+    {"name":"query_data","displayName":{"zh-Hans":"查询受众与异步报表","en":"Query audience or async report"},"description":"查询已生成受众列表、受众导出或异步报表任务；resource 为 audienceLists/ID:query 等，request_json 为对应 Google API 请求体。","parameters":{"property_id":{"type":"string"},"resource":{"type":"string","required":true},"version":{"type":"string"},"request_json":{"type":"string","required":true}}},
+    {"name":"mutate_data","displayName":{"zh-Hans":"管理高级分析任务","en":"Manage advanced Analytics tasks"},"description":"确认后创建、修改或删除受众导出、定期受众列表或异步报表任务；resource 为相对路径，body_json 为对应 Google API 请求体。","requiresApproval":true,"parameters":{"property_id":{"type":"string"},"resource":{"type":"string","required":true},"method":{"type":"string","required":true},"version":{"type":"string"},"body_json":{"type":"string"}}},
+    {"name":"mutate_admin","displayName":{"zh-Hans":"修改分析配置","en":"Change Analytics config"},"description":"经用户批准后调用 GA4 Admin API 的 POST、PATCH、PUT 或 DELETE，管理属性、数据流、自定义定义、关联和成员权限；path 为相对资源路径，body_json 为 Google API JSON。高风险操作须先说明目标和影响。","requiresApproval":true,"parameters":{"method":{"type":"string","required":true},"path":{"type":"string","required":true},"version":{"type":"string"},"body_json":{"type":"string"},"query_json":{"type":"string"}}}
+  ],
+  "localizations":{"en":{"name":"Google Analytics 4","description":"Query GA4 reports and manage Analytics configuration with approval through Google OAuth.","pe":"Query Analytics only when asked. List accessible properties first and discover metrics with metadata. State dates and limitations. Explain the target and effect before any configuration change; the App asks approval for every mutation."}}
+}

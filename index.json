@@ -36,6 +36,25 @@
       ]
     },
     {
+      "id": "ga4",
+      "name": "Google Analytics 4",
+      "description": "通过 Google OAuth 查询 GA4 报表与配置，确认后管理配置和成员权限。",
+      "localizations": {
+        "en": {
+          "name": "Google Analytics 4",
+          "description": "Query GA4 reports, realtime and funnels, inspect settings, and manage configuration with approval."
+        }
+      },
+      "iconURL": null,
+      "version": "1.0.0",
+      "path": "ga4",
+      "toolCount": 19,
+      "networkHosts": [
+        "analyticsdata.googleapis.com",
+        "analyticsadmin.googleapis.com"
+      ]
+    },
+    {
       "id": "github",
       "name": "GitHub",
       "description": "查看个人概览、贡献日历和仓库概览卡片，以及管理 Issue 与 Pull Request。",

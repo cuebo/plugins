@@ -9,7 +9,8 @@ assert.equal(home.status, 200);
 assert.match(await home.text(), /Cuebo/);
 const homeHTML = await (await worker.fetch(new Request("https://oauth.myservers.plus/"))).text();
 assert.match(homeHTML, /href="\/privacy"/);
-assert.match(homeHTML, /Gmail plugin/);
+assert.match(homeHTML, /Gmail and Google Analytics 4/);
+assert.match(homeHTML, /GA4 plugin/);
 const privacy = await worker.fetch(new Request("https://oauth.myservers.plus/privacy"));
 assert.equal(privacy.status, 200);
 assert.match(await privacy.text(), /Limited Use requirements/);
@@ -131,5 +132,44 @@ try {
   assert.equal(refreshed.status, 200);
   assert.deepEqual(await refreshed.json(), {access_token:"gmail-new-access", expires_in:3600});
   assert.equal(gmailTokenCalls, 2);
+} finally { globalThis.fetch = originalFetch; }
+const ga4Env = {GA4_CLIENT_ID:"ga4-client", GA4_CLIENT_SECRET:"ga4-test-secret"};
+const ga4Authorize = new URL("https://oauth.myservers.plus/ga4/authorize");
+for (const [key, value] of Object.entries({client_id:"ga4-client", redirect_uri:"https://oauth.myservers.plus/ga4",
+  response_type:"code", scope:"https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/analytics.manage.users",
+  access_type:"offline", prompt:"consent", state:"s".repeat(43), code_challenge:challenge,
+  code_challenge_method:"S256"})) ga4Authorize.searchParams.set(key, value);
+assert.equal((await worker.fetch(new Request(ga4Authorize))).status, 503);
+const ga4Start = await worker.fetch(new Request(ga4Authorize), ga4Env);
+assert.equal(ga4Start.status, 302);
+const ga4GoogleURL = new URL(ga4Start.headers.get("location"));
+assert.equal(ga4GoogleURL.origin, "https://accounts.google.com");
+assert.equal(ga4GoogleURL.searchParams.get("scope"), ga4Authorize.searchParams.get("scope"));
+const ga4Callback = new URL("https://oauth.myservers.plus/ga4");
+ga4Callback.searchParams.set("state", ga4GoogleURL.searchParams.get("state"));
+ga4Callback.searchParams.set("code", "ga4-one-time-code");
+const ga4Return = await worker.fetch(new Request(ga4Callback), ga4Env);
+assert.equal(ga4Return.status, 302);
+const ga4AppURL = new URL(ga4Return.headers.get("location"));
+assert.equal(ga4AppURL.hostname, "plugin-auth");
+assert.equal(ga4AppURL.pathname, "/ga4");
+assert.equal(ga4AppURL.searchParams.get("state"), "s".repeat(43));
+let ga4TokenCalls = 0;
+globalThis.fetch = async (url, options) => {
+  ga4TokenCalls++;
+  assert.equal(url, "https://oauth2.googleapis.com/token");
+  const body = new URLSearchParams(options.body);
+  assert.equal(body.get("client_secret"), "ga4-test-secret");
+  assert.equal(body.get("code"), "ga4-one-time-code");
+  return new Response(JSON.stringify({access_token:"ga4-access", refresh_token:"ga4-refresh", expires_in:3600}), {status:200});
+};
+try {
+  const form = new URLSearchParams({client_id:"ga4-client", grant_type:"authorization_code", code:ga4AppURL.searchParams.get("code"),
+    code_verifier:verifier, redirect_uri:"https://oauth.myservers.plus/ga4"});
+  const makeRequest = () => new Request("https://oauth.myservers.plus/ga4/token", {method:"POST", headers:{"content-type":"application/x-www-form-urlencoded"}, body:form});
+  assert.equal((await worker.fetch(makeRequest(), ga4Env)).status, 200);
+  form.set("code_verifier", "x".repeat(64));
+  assert.equal((await worker.fetch(makeRequest(), ga4Env)).status, 400);
+  assert.equal(ga4TokenCalls, 1);
 } finally { globalThis.fetch = originalFetch; }
 console.log("OAuth relay tests passed");

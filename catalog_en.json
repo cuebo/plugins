@@ -15,6 +15,10 @@
     "name": "Gmail",
     "description": "Search and read mail, manage drafts, labels and inbox, and send email with approval."
   },
+  "ga4": {
+    "name": "Google Analytics 4",
+    "description": "Query GA4 reports, realtime and funnels, inspect settings, and manage configuration with approval."
+  },
   "notion": {
     "name": "Notion",
     "description": "Find and read authorized Notion pages and data sources, then create pages or append content with confirmation."

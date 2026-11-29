@@ -6,13 +6,15 @@ const GMAIL_REDIRECT = "https://oauth.myservers.plus/gmail";
 const GMAIL_AUTHORIZE = "https://accounts.google.com/o/oauth2/v2/auth";
 const GMAIL_TOKEN = "https://oauth2.googleapis.com/token";
 const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/gmail.labels";
+const GA4_REDIRECT = "https://oauth.myservers.plus/ga4";
+const GA4_SCOPE = "https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/analytics.manage.users";
 const MAX_AUTH_AGE_MS = 10 * 60 * 1000;
 const LOCAL_REFRESH_SECONDS = 7 * 24 * 60 * 60;
 
 const PAGE_STYLE = "body{font:16px -apple-system,BlinkMacSystemFont,sans-serif;max-width:46rem;margin:5rem auto;padding:0 24px;line-height:1.7;color:#202124}h1,h2{line-height:1.25}a{color:#1769d2}small{color:#62666a}nav a{margin-right:1rem}section{margin-top:2rem}";
-const HOME_PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cuebo — personal AI agents on iPhone</title><style>${PAGE_STYLE}</style><nav><a href="/">Cuebo</a><a href="/privacy">Privacy Policy / 隐私政策</a><a href="/support">Support / 支持</a></nav><main><h1>Cuebo</h1><p>Cuebo is an iPhone app for creating AI agents, choosing a model provider, and giving agents tools, Skills and plugins. Agents can work alone or collaborate in a group. The optional Gmail plugin lets you ask an agent to find and read messages, manage drafts and labels, organize mail, and send a message after your approval.</p><p>Connecting Gmail is optional. Cuebo requests Gmail access only when you choose to connect the plugin. Selected email content may be included in a request to the model provider you configured when you ask an agent to work with it. Please review the <a href="/privacy">privacy policy</a> before connecting.</p><section lang="zh-CN"><h2>中文简介</h2><p>Cuebo 是 iPhone 上的 AI Agent 应用，可配置模型、能力、Skill 和插件，也支持多 Agent 群聊。可选的 Gmail 插件能按你的要求搜索和阅读邮件、管理草稿与标签、整理邮件，并在你批准后发送邮件。相关邮件内容可能发送给你配置的模型服务商以完成请求；连接前请阅读<a href="/privacy">隐私政策</a>。</p></section><p><a href="https://apps.apple.com/app/id6826773106">View on the App Store</a> · <a href="/support">Contact support</a></p></main></html>`;
-const PRIVACY_PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cuebo Privacy Policy / 隐私政策</title><style>${PAGE_STYLE}</style><nav><a href="/">Cuebo</a><a href="/privacy">Privacy Policy / 隐私政策</a><a href="/support">Support / 支持</a></nav><main><h1>Cuebo Privacy Policy</h1><small>Updated November 29, 2026</small><p>Cuebo stores conversations, agent settings, memory, Skills and plugins on your device. Service credentials and OAuth tokens are stored in the iOS Keychain. If you enable iCloud sync, selected workspace data is stored in your private iCloud database under Apple's policies.</p><h2>Gmail access</h2><p>If you choose to connect the optional Gmail plugin, Cuebo asks Google for permission to read, compose, send and organize mail and to manage labels. The app uses these permissions only to perform the Gmail actions you request. Searches return message identifiers first; the app reads content when a requested task needs it. Sending mail, changing or deleting drafts, changing labels and moving mail to Trash require your approval in the app. Cuebo does not permanently delete Gmail messages.</p><p>Gmail API calls go from your device to Google. The OAuth relay at oauth.myservers.plus receives the authorization code and exchanges or refreshes tokens with Google; it does not persist your mail or tokens. Tokens are returned to Cuebo and kept in the iOS Keychain until you disconnect the plugin.</p><p>When you ask an agent to use Gmail, the relevant tool result, which can include message headers, body text or small text attachments, may be sent to the model provider you configured so the agent can answer or carry out your request. Your provider receives this data under its own policies. Review your provider's data practices before connecting Gmail. Cuebo does not use Gmail data for advertising, sell it, or use it to train or improve a general AI model. Cuebo's use of information received from Google Workspace APIs adheres to the <a href="https://developers.google.com/workspace/workspace-api-user-data-developer-policy">Google Workspace User Data and Developer Policy</a>, including its Limited Use requirements.</p><p>Disconnect Gmail in the plugin settings to delete its tokens from this device. You can also revoke Cuebo's access in your Google Account settings. Removing the connection stops future access; data already sent to your selected model provider is handled under that provider's policy. For help or data questions, contact <a href="mailto:codeloverql@gmail.com">codeloverql@gmail.com</a>.</p><h2>Other data and services</h2><p>Conversation text, attachments, enabled instructions, memory and tool results are sent to your selected model provider when needed for a request. Other plugins and external services you enable receive data needed for their actions. With Help Improve enabled, Firebase Analytics receives usage events and Crashlytics receives crash diagnostics, excluding conversation content and credentials. You can turn Help Improve off in Cuebo settings. Device permissions are requested only when a feature needs them.</p><section lang="zh-CN"><h2>中文说明</h2><p>Cuebo 将对话、Agent 配置、记忆、Skill 和插件保存在设备上；服务凭据和 OAuth 令牌保存在 iOS 钥匙串。启用 iCloud 同步后，所选工作区数据进入你的 iCloud 私有数据库。</p><p>仅在你连接可选的 Gmail 插件后，Cuebo 才请求读取、撰写、发送、整理邮件和管理标签的权限。插件按你的指令使用邮件；发送、修改或删除草稿、改变标签、移入废纸篓等操作需在 App 内批准。Cuebo 不永久删除邮件。设备直接请求 Google Gmail API；oauth.myservers.plus 中转授权码、换取和刷新令牌，不持久保存邮件或令牌。</p><p>当你让 Agent 处理 Gmail 时，所需工具结果可能包含邮件标题、正文或小型文本附件，并可能发送给你配置的模型服务商。请在连接前了解该服务商的数据政策。Cuebo 不将 Gmail 数据用于广告、销售或训练通用 AI 模型，并遵守 Google Workspace 用户数据政策的 Limited Use 要求。在插件设置断开连接可删除本机令牌，也可在 Google 账号中撤销访问。已发送给模型服务商的数据由其政策管理。隐私问题请联系 <a href="mailto:codeloverql@gmail.com">codeloverql@gmail.com</a>。</p></section></main></html>`;
-const SUPPORT_PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cuebo Support / 支持</title><style>${PAGE_STYLE}</style><nav><a href="/">Cuebo</a><a href="/privacy">Privacy Policy / 隐私政策</a><a href="/support">Support / 支持</a></nav><main><h1>Cuebo Support / 支持</h1><p>For help with Cuebo or a Gmail connection, email <a href="mailto:codeloverql@gmail.com">codeloverql@gmail.com</a>.</p><p>如需 Cuebo 或 Gmail 连接帮助，请发送邮件至 <a href="mailto:codeloverql@gmail.com">codeloverql@gmail.com</a>。</p><p>To remove Gmail access, disconnect it in Cuebo's plugin settings and revoke Cuebo in your Google Account's third-party connections.</p></main></html>`;
+const HOME_PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cuebo — personal AI agents on iPhone</title><style>${PAGE_STYLE}</style><nav><a href="/">Cuebo</a><a href="/privacy">Privacy Policy / 隐私政策</a><a href="/support">Support / 支持</a></nav><main><h1>Cuebo</h1><p>Cuebo is an iPhone app for creating AI agents, choosing a model provider, and giving agents tools, Skills and plugins. Agents can work alone or collaborate in a group. Optional plugins connect Gmail and Google Analytics 4. The GA4 plugin can query reports and configuration, and change settings or user access after your approval.</p><p>Connecting Gmail or GA4 is optional. Cuebo requests access only when you choose to connect the corresponding plugin. Selected email content may be included in a request to the model provider you configured when you ask an agent to work with it. Please review the <a href="/privacy">privacy policy</a> before connecting.</p><section lang="zh-CN"><h2>中文简介</h2><p>Cuebo 是 iPhone 上的 AI Agent 应用，可配置模型、能力、Skill 和插件，也支持多 Agent 群聊。可选插件支持 Gmail 和 Google Analytics 4；GA4 插件可查询报表与配置，修改配置或成员权限前需你确认。相关邮件内容可能发送给你配置的模型服务商以完成请求；连接前请阅读<a href="/privacy">隐私政策</a>。</p></section><p><a href="https://apps.apple.com/app/id6826773106">View on the App Store</a> · <a href="/support">Contact support</a></p></main></html>`;
+const PRIVACY_PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cuebo Privacy Policy / 隐私政策</title><style>${PAGE_STYLE}</style><nav><a href="/">Cuebo</a><a href="/privacy">Privacy Policy / 隐私政策</a><a href="/support">Support / 支持</a></nav><main><h1>Cuebo Privacy Policy</h1><small>Updated November 29, 2026</small><p>Cuebo stores conversations, agent settings, memory, Skills and plugins on your device. Service credentials and OAuth tokens are stored in the iOS Keychain. If you enable iCloud sync, selected workspace data is stored in your private iCloud database under Apple's policies.</p><h2>Gmail access</h2><p>If you choose to connect the optional Gmail plugin, Cuebo asks Google for permission to read, compose, send and organize mail and to manage labels. The app uses these permissions only to perform the Gmail actions you request. Searches return message identifiers first; the app reads content when a requested task needs it. Sending mail, changing or deleting drafts, changing labels and moving mail to Trash require your approval in the app. Cuebo does not permanently delete Gmail messages.</p><p>Gmail API calls go from your device to Google. The OAuth relay at oauth.myservers.plus receives the authorization code and exchanges or refreshes tokens with Google; it does not persist your mail or tokens. Tokens are returned to Cuebo and kept in the iOS Keychain until you disconnect the plugin.</p><p>When you ask an agent to use Gmail, the relevant tool result, which can include message headers, body text or small text attachments, may be sent to the model provider you configured so the agent can answer or carry out your request. Your provider receives this data under its own policies. Review your provider's data practices before connecting Gmail. Cuebo does not use Gmail data for advertising, sell it, or use it to train or improve a general AI model. Cuebo's use of information received from Google Workspace APIs adheres to the <a href="https://developers.google.com/workspace/workspace-api-user-data-developer-policy">Google Workspace User Data and Developer Policy</a>, including its Limited Use requirements.</p><p>Disconnect Gmail in the plugin settings to delete its tokens from this device. You can also revoke Cuebo's access in your Google Account settings. Removing the connection stops future access; data already sent to your selected model provider is handled under that provider's policy. For help or data questions, contact <a href="mailto:codeloverql@gmail.com">codeloverql@gmail.com</a>.</p><h2>Google Analytics 4 access</h2><p>If you connect the optional GA4 plugin, Cuebo requests permission to view Analytics properties and reports, edit configuration, and manage user access. It queries data only for tasks you request; each configuration or access change requires your approval in the app. The device calls Google Analytics APIs directly. The OAuth relay exchanges and refreshes tokens without storing Analytics data or tokens. Relevant report results may be sent to your selected model provider to answer your request. Disconnect the plugin or revoke access in your Google Account to stop future access.</p><h2>Other data and services</h2><p>Conversation text, attachments, enabled instructions, memory and tool results are sent to your selected model provider when needed for a request. Other plugins and external services you enable receive data needed for their actions. With Help Improve enabled, Firebase Analytics receives usage events and Crashlytics receives crash diagnostics, excluding conversation content and credentials. You can turn Help Improve off in Cuebo settings. Device permissions are requested only when a feature needs them.</p><section lang="zh-CN"><h2>中文说明</h2><p>Cuebo 将对话、Agent 配置、记忆、Skill 和插件保存在设备上；服务凭据和 OAuth 令牌保存在 iOS 钥匙串。启用 iCloud 同步后，所选工作区数据进入你的 iCloud 私有数据库。</p><p>仅在你连接可选的 Gmail 插件后，Cuebo 才请求读取、撰写、发送、整理邮件和管理标签的权限。插件按你的指令使用邮件；发送、修改或删除草稿、改变标签、移入废纸篓等操作需在 App 内批准。Cuebo 不永久删除邮件。设备直接请求 Google Gmail API；oauth.myservers.plus 中转授权码、换取和刷新令牌，不持久保存邮件或令牌。</p><p>当你让 Agent 处理 Gmail 时，所需工具结果可能包含邮件标题、正文或小型文本附件，并可能发送给你配置的模型服务商。请在连接前了解该服务商的数据政策。Cuebo 不将 Gmail 数据用于广告、销售或训练通用 AI 模型，并遵守 Google Workspace 用户数据政策的 Limited Use 要求。在插件设置断开连接可删除本机令牌，也可在 Google 账号中撤销访问。已发送给模型服务商的数据由其政策管理。隐私问题请联系 <a href="mailto:codeloverql@gmail.com">codeloverql@gmail.com</a>。</p><p>可选 GA4 插件仅在连接后申请查看分析属性、报表，编辑配置及管理成员的权限。Agent 按你的要求查询数据，每次配置或成员写入都须在 App 中确认。设备直接请求 Google Analytics API；授权中转只交换和刷新令牌，不保存分析数据或令牌。相关报表结果可能发送给你选择的模型服务商。你可在插件设置中断开连接，或在 Google 账号中撤销授权。</p></section></main></html>`;
+const SUPPORT_PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cuebo Support / 支持</title><style>${PAGE_STYLE}</style><nav><a href="/">Cuebo</a><a href="/privacy">Privacy Policy / 隐私政策</a><a href="/support">Support / 支持</a></nav><main><h1>Cuebo Support / 支持</h1><p>For help with Cuebo, Gmail, or GA4 connections, email <a href="mailto:codeloverql@gmail.com">codeloverql@gmail.com</a>.</p><p>如需 Cuebo、Gmail 或 GA4 连接帮助，请发送邮件至 <a href="mailto:codeloverql@gmail.com">codeloverql@gmail.com</a>。</p><p>To remove Gmail access, disconnect it in Cuebo's plugin settings and revoke Cuebo in your Google Account's third-party connections.</p></main></html>`;
 
 function publicPage(html) {
   return new Response(html, {headers:{"Content-Type":"text/html; charset=utf-8", "Cache-Control":"public, max-age=300", "X-Content-Type-Options":"nosniff", "Referrer-Policy":"no-referrer", "Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"}});
@@ -235,6 +237,88 @@ async function gmailToken(request, env) {
   return new Response(JSON.stringify(result), {status:200, headers:noStore({"Content-Type":"application/json; charset=utf-8"})});
 }
 
+function ga4Configured(env) {
+  return typeof env?.GA4_CLIENT_ID === "string" && !!env.GA4_CLIENT_ID &&
+    typeof env?.GA4_CLIENT_SECRET === "string" && !!env.GA4_CLIENT_SECRET;
+}
+
+async function ga4Authorize(url, env) {
+  const query = url.searchParams;
+  const state = query.get("state");
+  const challenge = query.get("code_challenge");
+  if (query.get("client_id") !== env.GA4_CLIENT_ID || query.get("redirect_uri") !== GA4_REDIRECT ||
+      query.get("response_type") !== "code" || query.get("scope") !== GA4_SCOPE ||
+      query.get("access_type") !== "offline" || query.get("prompt") !== "consent" ||
+      query.get("code_challenge_method") !== "S256" ||
+      !state || !/^[A-Za-z0-9_-]{20,150}$/.test(state) ||
+      !challenge || !/^[A-Za-z0-9_-]{43}$/.test(challenge)) return failure(400, "Invalid GA4 authorization request");
+  const signedState = await signObject({v:1, t:Date.now(), s:state, h:challenge}, env.GA4_CLIENT_SECRET);
+  const target = new URL(GMAIL_AUTHORIZE);
+  for (const key of ["client_id", "redirect_uri", "response_type", "scope", "access_type", "prompt", "code_challenge", "code_challenge_method"]) {
+    target.searchParams.set(key, query.get(key));
+  }
+  target.searchParams.set("state", signedState);
+  return new Response(null, {status:302, headers:noStore({Location:target.toString()})});
+}
+
+async function ga4Callback(url, env) {
+  let state;
+  try { state = await readSigned(url.searchParams.get("state"), env.GA4_CLIENT_SECRET); }
+  catch (_) { return failure(400, "Invalid GA4 authorization state"); }
+  if (!state.s || !state.h) return failure(400, "Invalid GA4 authorization state");
+  const callback = new URL("cuebo://plugin-auth/ga4");
+  callback.searchParams.set("state", state.s);
+  const error = url.searchParams.get("error");
+  if (error) callback.searchParams.set("error", /^[a-z_]{1,50}$/.test(error) ? error : "authorization_failed");
+  else {
+    const code = url.searchParams.get("code");
+    if (!code || code.length > 2000) return failure(400, "Missing GA4 authorization code");
+    callback.searchParams.set("code", await signObject({v:1, t:Date.now(), c:code, h:state.h}, env.GA4_CLIENT_SECRET));
+  }
+  return new Response(null, {status:302, headers:noStore({Location:callback.toString()})});
+}
+
+async function ga4Token(request, env) {
+  if (!request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) return failure(415, "Unsupported content type");
+  const raw = await request.text();
+  if (raw.length > 8192) return failure(413, "Request too large");
+  const input = new URLSearchParams(raw);
+  if (input.get("client_id") !== env.GA4_CLIENT_ID) return failure(400, "Invalid client");
+  const grant = input.get("grant_type");
+  const body = new URLSearchParams({client_id:env.GA4_CLIENT_ID, client_secret:env.GA4_CLIENT_SECRET});
+  if (grant === "authorization_code") {
+    if (input.get("redirect_uri") !== GA4_REDIRECT) return failure(400, "Invalid redirect");
+    const verifier = input.get("code_verifier");
+    if (!verifier || !/^[A-Za-z0-9._~-]{43,128}$/.test(verifier)) return failure(400, "Invalid verifier");
+    let ticket;
+    try { ticket = await readSigned(input.get("code"), env.GA4_CLIENT_SECRET); }
+    catch (_) { return failure(400, "Invalid authorization code"); }
+    if (!ticket.c || ticket.h !== await sha256Challenge(verifier)) return failure(400, "Invalid verifier");
+    body.set("grant_type", "authorization_code");
+    body.set("code", ticket.c);
+    body.set("redirect_uri", GA4_REDIRECT);
+    body.set("code_verifier", verifier);
+  } else if (grant === "refresh_token") {
+    const refresh = input.get("refresh_token");
+    if (!refresh || refresh.length > 2000) return failure(400, "Invalid refresh token");
+    body.set("grant_type", "refresh_token");
+    body.set("refresh_token", refresh);
+  } else return failure(400, "Unsupported grant");
+  let upstream;
+  try { upstream = await fetch(GMAIL_TOKEN, {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded", "Accept":"application/json"}, body}); }
+  catch (_) { return failure(502, "GA4 token service unavailable"); }
+  if (!upstream.ok) return failure(502, "GA4 token exchange failed");
+  let data;
+  try { data = await upstream.json(); } catch (_) { return failure(502, "Invalid GA4 token response"); }
+  if (!data || typeof data.access_token !== "string" || !data.access_token ||
+      !Number.isFinite(data.expires_in) || (grant === "authorization_code" && !data.refresh_token)) {
+    return failure(502, "Invalid GA4 token response");
+  }
+  const result = {access_token:data.access_token, expires_in:data.expires_in};
+  if (data.refresh_token) result.refresh_token = data.refresh_token;
+  return new Response(JSON.stringify(result), {status:200, headers:noStore({"Content-Type":"application/json; charset=utf-8"})});
+}
+
 export default {
   async fetch(request, env = {}) {
     const url = new URL(request.url);
@@ -255,6 +339,13 @@ export default {
       if (request.method === "GET" && url.pathname === "/gmail/authorize") return gmailAuthorize(url, env);
       if (request.method === "GET" && url.pathname === "/gmail") return gmailCallback(url, env);
       if (request.method === "POST" && url.pathname === "/gmail/token") return gmailToken(request, env);
+      return failure(405, "Method not allowed");
+    }
+    if (url.pathname === "/ga4/authorize" || url.pathname === "/ga4" || url.pathname === "/ga4/token") {
+      if (!ga4Configured(env)) return failure(503, "GA4 authorization is not configured");
+      if (request.method === "GET" && url.pathname === "/ga4/authorize") return ga4Authorize(url, env);
+      if (request.method === "GET" && url.pathname === "/ga4") return ga4Callback(url, env);
+      if (request.method === "POST" && url.pathname === "/ga4/token") return ga4Token(request, env);
       return failure(405, "Method not allowed");
     }
     const provider = url.pathname.slice(1);
