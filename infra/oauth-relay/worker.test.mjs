@@ -75,4 +75,54 @@ try {
   assert.equal(refreshed.status, 200);
   assert.equal(tokenCalls, 2);
 } finally { globalThis.fetch = originalFetch; }
+const gmailEnv = {GMAIL_CLIENT_ID:"gmail-client", GMAIL_CLIENT_SECRET:"gmail-test-secret"};
+const gmailAuthorize = new URL("https://oauth.myservers.plus/gmail/authorize");
+for (const [key, value] of Object.entries({client_id:"gmail-client", redirect_uri:"https://oauth.myservers.plus/gmail",
+  response_type:"code", scope:"https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/gmail.labels",
+  access_type:"offline", prompt:"consent", state:"s".repeat(43), code_challenge:challenge,
+  code_challenge_method:"S256"})) gmailAuthorize.searchParams.set(key, value);
+assert.equal((await worker.fetch(new Request(gmailAuthorize))).status, 503);
+const gmailStart = await worker.fetch(new Request(gmailAuthorize), gmailEnv);
+assert.equal(gmailStart.status, 302);
+const googleURL = new URL(gmailStart.headers.get("location"));
+assert.equal(googleURL.origin, "https://accounts.google.com");
+assert.equal(googleURL.searchParams.get("access_type"), "offline");
+assert.notEqual(googleURL.searchParams.get("state"), "s".repeat(43));
+const gmailCallback = new URL("https://oauth.myservers.plus/gmail");
+gmailCallback.searchParams.set("state", googleURL.searchParams.get("state"));
+gmailCallback.searchParams.set("code", "google-one-time-code");
+const gmailReturn = await worker.fetch(new Request(gmailCallback), gmailEnv);
+assert.equal(gmailReturn.status, 302);
+const gmailAppURL = new URL(gmailReturn.headers.get("location"));
+assert.equal(gmailAppURL.searchParams.get("state"), "s".repeat(43));
+const gmailTicket = gmailAppURL.searchParams.get("code");
+let gmailTokenCalls = 0;
+globalThis.fetch = async (url, options) => {
+  gmailTokenCalls++;
+  assert.equal(url, "https://oauth2.googleapis.com/token");
+  const body = new URLSearchParams(options.body);
+  assert.equal(body.get("client_secret"), "gmail-test-secret");
+  if (body.get("grant_type") === "authorization_code") {
+    assert.equal(body.get("code"), "google-one-time-code");
+    assert.equal(body.get("code_verifier"), verifier);
+    return new Response(JSON.stringify({access_token:"gmail-access", refresh_token:"gmail-refresh", expires_in:3600}), {status:200});
+  }
+  assert.equal(body.get("refresh_token"), "gmail-refresh");
+  return new Response(JSON.stringify({access_token:"gmail-new-access", expires_in:3600}), {status:200});
+};
+try {
+  const form = new URLSearchParams({client_id:"gmail-client", grant_type:"authorization_code", code:gmailTicket,
+    code_verifier:verifier, redirect_uri:"https://oauth.myservers.plus/gmail"});
+  const tokenURL = "https://oauth.myservers.plus/gmail/token";
+  const makeRequest = body => new Request(tokenURL, {method:"POST", headers:{"content-type":"application/x-www-form-urlencoded"}, body});
+  const exchanged = await worker.fetch(makeRequest(form), gmailEnv);
+  assert.equal(exchanged.status, 200);
+  assert.deepEqual(await exchanged.json(), {access_token:"gmail-access", refresh_token:"gmail-refresh", expires_in:3600});
+  form.set("code_verifier", "x".repeat(64));
+  assert.equal((await worker.fetch(makeRequest(form), gmailEnv)).status, 400);
+  const refreshed = await worker.fetch(makeRequest(new URLSearchParams({client_id:"gmail-client", grant_type:"refresh_token", refresh_token:"gmail-refresh"})), gmailEnv);
+  assert.equal(refreshed.status, 200);
+  assert.deepEqual(await refreshed.json(), {access_token:"gmail-new-access", expires_in:3600});
+  assert.equal(gmailTokenCalls, 2);
+} finally { globalThis.fetch = originalFetch; }
 console.log("OAuth relay tests passed");

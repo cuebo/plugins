@@ -54,6 +54,24 @@
       ]
     },
     {
+      "id": "gmail",
+      "name": "Gmail",
+      "description": "搜索和阅读邮件与会话，管理草稿、标签和收件箱，并在确认后发送邮件。",
+      "localizations": {
+        "en": {
+          "name": "Gmail",
+          "description": "Search and read mail, manage drafts, labels and inbox, and send email with approval."
+        }
+      },
+      "iconURL": null,
+      "version": "1.0.0",
+      "path": "gmail",
+      "toolCount": 20,
+      "networkHosts": [
+        "gmail.googleapis.com"
+      ]
+    },
+    {
       "id": "notion",
       "name": "Notion",
       "description": "查找和阅读已授权的 Notion 页面、数据源，并在确认后创建页面或追加内容。",

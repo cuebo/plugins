@@ -2,6 +2,10 @@ const NOTION_REDIRECT = "https://oauth.myservers.plus/notion";
 const NOTION_AUTHORIZE = "https://api.notion.com/v1/oauth/authorize";
 const NOTION_TOKEN = "https://api.notion.com/v1/oauth/token";
 const NOTION_VERSION = "2026-03-11";
+const GMAIL_REDIRECT = "https://oauth.myservers.plus/gmail";
+const GMAIL_AUTHORIZE = "https://accounts.google.com/o/oauth2/v2/auth";
+const GMAIL_TOKEN = "https://oauth2.googleapis.com/token";
+const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/gmail.labels";
 const MAX_AUTH_AGE_MS = 10 * 60 * 1000;
 const LOCAL_REFRESH_SECONDS = 7 * 24 * 60 * 60;
 
@@ -140,6 +144,88 @@ async function notionToken(request, env) {
     {status:200, headers:noStore({"Content-Type":"application/json; charset=utf-8"})});
 }
 
+function gmailConfigured(env) {
+  return typeof env?.GMAIL_CLIENT_ID === "string" && !!env.GMAIL_CLIENT_ID &&
+    typeof env?.GMAIL_CLIENT_SECRET === "string" && !!env.GMAIL_CLIENT_SECRET;
+}
+
+async function gmailAuthorize(url, env) {
+  const query = url.searchParams;
+  const state = query.get("state");
+  const challenge = query.get("code_challenge");
+  if (query.get("client_id") !== env.GMAIL_CLIENT_ID || query.get("redirect_uri") !== GMAIL_REDIRECT ||
+      query.get("response_type") !== "code" || query.get("scope") !== GMAIL_SCOPE ||
+      query.get("access_type") !== "offline" || query.get("prompt") !== "consent" ||
+      query.get("code_challenge_method") !== "S256" ||
+      !state || !/^[A-Za-z0-9_-]{20,150}$/.test(state) ||
+      !challenge || !/^[A-Za-z0-9_-]{43}$/.test(challenge)) return failure(400, "Invalid Gmail authorization request");
+  const signedState = await signObject({v:1, t:Date.now(), s:state, h:challenge}, env.GMAIL_CLIENT_SECRET);
+  const target = new URL(GMAIL_AUTHORIZE);
+  for (const key of ["client_id", "redirect_uri", "response_type", "scope", "access_type", "prompt", "code_challenge", "code_challenge_method"]) {
+    target.searchParams.set(key, query.get(key));
+  }
+  target.searchParams.set("state", signedState);
+  return new Response(null, {status:302, headers:noStore({Location:target.toString()})});
+}
+
+async function gmailCallback(url, env) {
+  let state;
+  try { state = await readSigned(url.searchParams.get("state"), env.GMAIL_CLIENT_SECRET); }
+  catch (_) { return failure(400, "Invalid Gmail authorization state"); }
+  if (!state.s || !state.h) return failure(400, "Invalid Gmail authorization state");
+  const callback = new URL("cuebo://plugin-auth/gmail");
+  callback.searchParams.set("state", state.s);
+  const error = url.searchParams.get("error");
+  if (error) callback.searchParams.set("error", /^[a-z_]{1,50}$/.test(error) ? error : "authorization_failed");
+  else {
+    const code = url.searchParams.get("code");
+    if (!code || code.length > 2000) return failure(400, "Missing Gmail authorization code");
+    callback.searchParams.set("code", await signObject({v:1, t:Date.now(), c:code, h:state.h}, env.GMAIL_CLIENT_SECRET));
+  }
+  return new Response(null, {status:302, headers:noStore({Location:callback.toString()})});
+}
+
+async function gmailToken(request, env) {
+  if (!request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded")) return failure(415, "Unsupported content type");
+  const raw = await request.text();
+  if (raw.length > 8192) return failure(413, "Request too large");
+  const input = new URLSearchParams(raw);
+  if (input.get("client_id") !== env.GMAIL_CLIENT_ID) return failure(400, "Invalid client");
+  const grant = input.get("grant_type");
+  const body = new URLSearchParams({client_id:env.GMAIL_CLIENT_ID, client_secret:env.GMAIL_CLIENT_SECRET});
+  if (grant === "authorization_code") {
+    if (input.get("redirect_uri") !== GMAIL_REDIRECT) return failure(400, "Invalid redirect");
+    const verifier = input.get("code_verifier");
+    if (!verifier || !/^[A-Za-z0-9._~-]{43,128}$/.test(verifier)) return failure(400, "Invalid verifier");
+    let ticket;
+    try { ticket = await readSigned(input.get("code"), env.GMAIL_CLIENT_SECRET); }
+    catch (_) { return failure(400, "Invalid authorization code"); }
+    if (!ticket.c || ticket.h !== await sha256Challenge(verifier)) return failure(400, "Invalid verifier");
+    body.set("grant_type", "authorization_code");
+    body.set("code", ticket.c);
+    body.set("redirect_uri", GMAIL_REDIRECT);
+    body.set("code_verifier", verifier);
+  } else if (grant === "refresh_token") {
+    const refresh = input.get("refresh_token");
+    if (!refresh || refresh.length > 2000) return failure(400, "Invalid refresh token");
+    body.set("grant_type", "refresh_token");
+    body.set("refresh_token", refresh);
+  } else return failure(400, "Unsupported grant");
+  let upstream;
+  try { upstream = await fetch(GMAIL_TOKEN, {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded", "Accept":"application/json"}, body}); }
+  catch (_) { return failure(502, "Gmail token service unavailable"); }
+  if (!upstream.ok) return failure(502, "Gmail token exchange failed");
+  let data;
+  try { data = await upstream.json(); } catch (_) { return failure(502, "Invalid Gmail token response"); }
+  if (!data || typeof data.access_token !== "string" || !data.access_token ||
+      !Number.isFinite(data.expires_in) || (grant === "authorization_code" && !data.refresh_token)) {
+    return failure(502, "Invalid Gmail token response");
+  }
+  const result = {access_token:data.access_token, expires_in:data.expires_in};
+  if (data.refresh_token) result.refresh_token = data.refresh_token;
+  return new Response(JSON.stringify(result), {status:200, headers:noStore({"Content-Type":"application/json; charset=utf-8"})});
+}
+
 export default {
   async fetch(request, env = {}) {
     const url = new URL(request.url);
@@ -153,6 +239,13 @@ export default {
       if (request.method === "GET" && url.pathname === "/notion/authorize") return notionAuthorize(url, env);
       if (request.method === "GET" && url.pathname === "/notion") return notionCallback(url, env);
       if (request.method === "POST" && url.pathname === "/notion/token") return notionToken(request, env);
+      return failure(405, "Method not allowed");
+    }
+    if (url.pathname === "/gmail/authorize" || url.pathname === "/gmail" || url.pathname === "/gmail/token") {
+      if (!gmailConfigured(env)) return failure(503, "Gmail authorization is not configured");
+      if (request.method === "GET" && url.pathname === "/gmail/authorize") return gmailAuthorize(url, env);
+      if (request.method === "GET" && url.pathname === "/gmail") return gmailCallback(url, env);
+      if (request.method === "POST" && url.pathname === "/gmail/token") return gmailToken(request, env);
       return failure(405, "Method not allowed");
     }
     const provider = url.pathname.slice(1);

@@ -11,6 +11,10 @@
     "name": "GitHub",
     "description": "View profile, contribution calendar, and repository cards, and manage issues and pull requests."
   },
+  "gmail": {
+    "name": "Gmail",
+    "description": "Search and read mail, manage drafts, labels and inbox, and send email with approval."
+  },
   "notion": {
     "name": "Notion",
     "description": "Find and read authorized Notion pages and data sources, then create pages or append content with confirmation."
