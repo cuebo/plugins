@@ -11,8 +11,8 @@
           "description": "Show full-width information cards and two-column summary cards for verified findings, explanations, resources, trends, and status."
         }
       },
-      "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/basic-cards.png",
-      "version": "1.14.0",
+      "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/cuebo.png",
+      "version": "1.14.1",
       "path": "basic-cards",
       "toolCount": 2,
       "networkHosts": []
@@ -45,8 +45,8 @@
           "description": "Query GA4 reports, realtime and funnels, inspect settings, and manage configuration with approval."
         }
       },
-      "iconURL": null,
-      "version": "1.0.0",
+      "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/ga4.png",
+      "version": "1.0.1",
       "path": "ga4",
       "toolCount": 19,
       "networkHosts": [
@@ -82,8 +82,8 @@
           "description": "Search and read mail, manage drafts, labels and inbox, and send email with approval."
         }
       },
-      "iconURL": null,
-      "version": "1.0.0",
+      "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/gmail.png",
+      "version": "1.0.1",
       "path": "gmail",
       "toolCount": 20,
       "networkHosts": [
@@ -152,8 +152,8 @@
           "description": "Read public posts, threads, profiles, timelines, and trends; use X API tokens for search and account actions."
         }
       },
-      "iconURL": null,
-      "version": "1.0.0",
+      "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/twitter.png",
+      "version": "1.0.1",
       "path": "twitter",
       "toolCount": 16,
       "networkHosts": [
@@ -171,8 +171,8 @@
           "description": "Browse trending and recent topics without signing in. Add a personal access token to read nodes, topics, and notifications, and to post or manage your topics."
         }
       },
-      "iconURL": null,
-      "version": "1.0.0",
+      "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/v2ex.png",
+      "version": "1.0.1",
       "path": "v2ex",
       "toolCount": 15,
       "networkHosts": [

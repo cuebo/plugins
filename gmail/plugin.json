@@ -3,7 +3,8 @@
   "name": "Gmail",
   "description": "搜索和阅读邮件与会话，管理草稿、标签和收件箱，并在确认后发送邮件。",
   "pe": "仅在用户要求时访问 Gmail。搜索列表只返回 ID，需要读正文时再读取邮件。发送、修改、删除草稿、改变标签或移入废纸篓前先确认目标，App 会要求用户批准。不要在回答中输出完整敏感邮件或验证码，除非用户明确要求。大附件不支持直接读取；不可声称已处理未读取的附件。",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/gmail.png",
   "files": {"main.js":"main.js"},
   "networkHosts": ["gmail.googleapis.com"],
   "oauth": {

@@ -3,7 +3,8 @@
   "name": "Google Analytics 4",
   "description": "通过 Google OAuth 查询 GA4 报表与配置，确认后管理配置和成员权限。",
   "pe": "GA4 数据只在用户要求时查询。先用 list_properties 确定可访问的属性，再用 metadata 发现该属性的维度和指标。报表请求使用 Google Analytics Data API 的 JSON 格式，必要时用 check_compatibility 检查兼容性。明确日期范围、指标定义和数据延迟；结果可能受阈值、采样与配额影响。不要把估算值说成精确总数。通用资源读取只用于用户明确要求的 GA4 配置，不读取 Measurement Protocol 密钥。写入前说明目标资源、变更字段和影响；App 会逐次请求用户确认。",
-  "version": "1.0.0",
+  "version": "1.0.1",
+  "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/ga4.png",
   "files": {"main.js":"main.js"},
   "networkHosts": ["analyticsdata.googleapis.com", "analyticsadmin.googleapis.com"],
   "oauth": {
