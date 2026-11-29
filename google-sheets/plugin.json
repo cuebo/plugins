@@ -1,0 +1,194 @@
+{
+  "id": "google-sheets",
+  "name": "Google 表格",
+  "description": "读取和编辑表格单元格与结构，写入前确认。",
+  "pe": "仅按用户要求使用 Google Sheets。写入或删除前说明目标和影响，App 会逐次请求批准。遇到权限不足或配额限制要如实说明。",
+  "version": "1.0.0",
+  "minAppVersion": "1.1",
+  "files": {
+    "main.js": "main.js",
+    "scripts/google-api.js": "scripts/google-api.js"
+  },
+  "networkHosts": [
+    "sheets.googleapis.com"
+  ],
+  "oauth": {
+    "provider": "google-sheets",
+    "clientID": "920439653112-00f08ag20l39goe615555a2sfd6jg8hb.apps.googleusercontent.com",
+    "authorizationURL": "https://oauth.myservers.plus/google-sheets/authorize",
+    "tokenURL": "https://oauth.myservers.plus/google-sheets/token",
+    "redirectURL": "https://oauth.myservers.plus/google-sheets",
+    "callbackURL": "cuebo://plugin-auth/google-sheets",
+    "scope": "https://www.googleapis.com/auth/spreadsheets",
+    "authorizationParameters": {
+      "access_type": "offline",
+      "prompt": "consent"
+    },
+    "consentDisclosure": {
+      "zh-Hans": "连接 Google 表格 后，Cuebo 可按你的指令访问该服务的数据；写入操作需要逐次批准。相关工具结果可能发送给你配置的模型服务商。OAuth 中转仅交换和刷新令牌，不保存服务数据；令牌保存在本机钥匙串。你可随时断开连接。",
+      "en": "Connecting Google Sheets lets Cuebo access its data for your requests. Each write requires approval. Relevant results may be sent to your selected model provider. The OAuth relay exchanges and refreshes tokens without storing service data; tokens stay in the iOS Keychain. You can disconnect at any time."
+    },
+    "privacyURL": "https://oauth.myservers.plus/privacy",
+    "tokenField": "token",
+    "apiHosts": [
+      "sheets.googleapis.com"
+    ]
+  },
+  "config": [
+    {
+      "id": "token",
+      "title": "Google 表格 授权令牌",
+      "type": "secret",
+      "required": true
+    }
+  ],
+  "tools": [
+    {
+      "name": "get_spreadsheet",
+      "displayName": {
+        "zh-Hans": "查看表格结构",
+        "en": "Get spreadsheet"
+      },
+      "description": "查看表格结构。",
+      "parameters": {
+        "spreadsheet_id": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "read_values",
+      "displayName": {
+        "zh-Hans": "读取单元格",
+        "en": "Read cells"
+      },
+      "description": "读取单元格。",
+      "parameters": {
+        "formatted": {
+          "type": "boolean"
+        },
+        "range": {
+          "type": "string",
+          "required": true
+        },
+        "spreadsheet_id": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "create_spreadsheet",
+      "displayName": {
+        "zh-Hans": "新建表格",
+        "en": "Create spreadsheet"
+      },
+      "description": "新建表格。",
+      "requiresApproval": true,
+      "parameters": {
+        "title": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "update_values",
+      "displayName": {
+        "zh-Hans": "修改单元格",
+        "en": "Update cells"
+      },
+      "description": "修改单元格。",
+      "requiresApproval": true,
+      "parameters": {
+        "range": {
+          "type": "string",
+          "required": true
+        },
+        "raw": {
+          "type": "boolean"
+        },
+        "spreadsheet_id": {
+          "type": "string",
+          "required": true
+        },
+        "values_json": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "append_values",
+      "displayName": {
+        "zh-Hans": "追加表格行",
+        "en": "Append rows"
+      },
+      "description": "追加表格行。",
+      "requiresApproval": true,
+      "parameters": {
+        "range": {
+          "type": "string",
+          "required": true
+        },
+        "raw": {
+          "type": "boolean"
+        },
+        "spreadsheet_id": {
+          "type": "string",
+          "required": true
+        },
+        "values_json": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "clear_values",
+      "displayName": {
+        "zh-Hans": "清空单元格",
+        "en": "Clear cells"
+      },
+      "description": "清空单元格。",
+      "requiresApproval": true,
+      "parameters": {
+        "range": {
+          "type": "string",
+          "required": true
+        },
+        "spreadsheet_id": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "batch_update",
+      "displayName": {
+        "zh-Hans": "修改表格结构",
+        "en": "Edit spreadsheet"
+      },
+      "description": "修改表格结构。",
+      "requiresApproval": true,
+      "parameters": {
+        "request_json": {
+          "type": "string",
+          "required": true
+        },
+        "spreadsheet_id": {
+          "type": "string",
+          "required": true
+        }
+      }
+    }
+  ],
+  "localizations": {
+    "en": {
+      "name": "Google Sheets",
+      "description": "Read and edit Sheets values and structure with approval.",
+      "pe": "Use Google Sheets only as requested. Explain the target and impact before writing or deleting; the app asks for approval for each write."
+    }
+  }
+}

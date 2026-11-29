@@ -91,6 +91,101 @@
       ]
     },
     {
+      "id": "google-calendar",
+      "name": "Google 日历",
+      "description": "查看日程和忙闲状态，确认后创建或修改日程。",
+      "localizations": {
+        "en": {
+          "name": "Google Calendar",
+          "description": "Read calendars and events; change events with approval."
+        }
+      },
+      "iconURL": null,
+      "version": "1.0.0",
+      "path": "google-calendar",
+      "toolCount": 7,
+      "networkHosts": [
+        "www.googleapis.com"
+      ],
+      "minAppVersion": "1.1"
+    },
+    {
+      "id": "google-docs",
+      "name": "Google 文档",
+      "description": "读取和编辑 Google 文档，写入前确认。",
+      "localizations": {
+        "en": {
+          "name": "Google Docs",
+          "description": "Read and edit Google Docs with approval for changes."
+        }
+      },
+      "iconURL": null,
+      "version": "1.0.0",
+      "path": "google-docs",
+      "toolCount": 5,
+      "networkHosts": [
+        "docs.googleapis.com"
+      ],
+      "minAppVersion": "1.1"
+    },
+    {
+      "id": "google-drive",
+      "name": "Google 云端硬盘",
+      "description": "搜索和整理云端硬盘文件，写入前确认。",
+      "localizations": {
+        "en": {
+          "name": "Google Drive",
+          "description": "Find and organize Drive files with approval for changes."
+        }
+      },
+      "iconURL": null,
+      "version": "1.0.0",
+      "path": "google-drive",
+      "toolCount": 8,
+      "networkHosts": [
+        "www.googleapis.com"
+      ],
+      "minAppVersion": "1.1"
+    },
+    {
+      "id": "google-sheets",
+      "name": "Google 表格",
+      "description": "读取和编辑表格单元格与结构，写入前确认。",
+      "localizations": {
+        "en": {
+          "name": "Google Sheets",
+          "description": "Read and edit Sheets values and structure with approval."
+        }
+      },
+      "iconURL": null,
+      "version": "1.0.0",
+      "path": "google-sheets",
+      "toolCount": 7,
+      "networkHosts": [
+        "sheets.googleapis.com"
+      ],
+      "minAppVersion": "1.1"
+    },
+    {
+      "id": "google-tasks",
+      "name": "Google 任务",
+      "description": "查看和管理任务清单及任务，写入前确认。",
+      "localizations": {
+        "en": {
+          "name": "Google Tasks",
+          "description": "Read and manage task lists and tasks with approval."
+        }
+      },
+      "iconURL": null,
+      "version": "1.0.0",
+      "path": "google-tasks",
+      "toolCount": 7,
+      "networkHosts": [
+        "tasks.googleapis.com"
+      ],
+      "minAppVersion": "1.1"
+    },
+    {
       "id": "notion",
       "name": "Notion",
       "description": "查找和阅读已授权的 Notion 页面、数据源，并在确认后创建页面或追加内容。",
@@ -107,6 +202,26 @@
       "networkHosts": [
         "api.notion.com"
       ]
+    },
+    {
+      "id": "search-console",
+      "name": "搜索与站点分析",
+      "description": "管理 Search Console 站点、搜索表现和站点地图。",
+      "localizations": {
+        "en": {
+          "name": "Search Console",
+          "description": "View search performance, URL indexing, and sitemaps."
+        }
+      },
+      "iconURL": null,
+      "version": "1.0.0",
+      "path": "search-console",
+      "toolCount": 6,
+      "networkHosts": [
+        "www.googleapis.com",
+        "searchconsole.googleapis.com"
+      ],
+      "minAppVersion": "1.1"
     },
     {
       "id": "server-status",

@@ -4,13 +4,19 @@
 
 ## 插件列表
 
-App 读取根目录的 [`index.json`](index.json) 展示可安装插件。索引记录每个插件的 ID、名称、简介、英文名称与简介、可选图标地址、版本、目录、工具数量和网络域名；插件清单和脚本仍分别放在各自目录。英文商店文案维护在 [`catalog_en.json`](catalog_en.json)，新增插件时必须同时补充。添加或更新插件后运行 `python3 scripts/generate-index.py`，用 `python3 scripts/generate-index.py --check` 检查索引是否同步。
+App 读取根目录的 [`index.json`](index.json) 展示可安装插件。索引记录每个插件的 ID、名称、简介、英文名称与简介、可选图标地址、版本、最低 App 版本、目录、工具数量和网络域名；插件清单和脚本仍分别放在各自目录。英文商店文案维护在 [`catalog_en.json`](catalog_en.json)，新增插件时必须同时补充。添加或更新插件后运行 `python3 scripts/generate-index.py`，用 `python3 scripts/generate-index.py --check` 检查索引是否同步。
 
 | 目录 | 用途 | 导入地址 |
 | --- | --- | --- |
 | [`basic-cards/`](basic-cards/) | 通用信息卡片；App 随附初始版本，插件商店可更新，内置版本可用于重置 | 插件商店 |
 | [`cloudflare/`](cloudflare/) | 查看域名、流量、DNS、Workers 与 Pages，管理受控操作 | `https://github.com/cuebo/plugins/tree/main/cloudflare` |
 | [`ga4/`](ga4/) | 查询 GA4 报表、实时数据和配置，确认后管理配置 | `https://github.com/cuebo/plugins/tree/main/ga4` |
+| [`search-console/`](search-console/) | 查询搜索表现、检查收录、管理站点地图 | `https://github.com/cuebo/plugins/tree/main/search-console` |
+| [`google-drive/`](google-drive/) | 搜索、查看和整理云端硬盘文件 | `https://github.com/cuebo/plugins/tree/main/google-drive` |
+| [`google-docs/`](google-docs/) | 阅读和编辑 Google 文档 | `https://github.com/cuebo/plugins/tree/main/google-docs` |
+| [`google-sheets/`](google-sheets/) | 读取和编辑表格单元格与结构 | `https://github.com/cuebo/plugins/tree/main/google-sheets` |
+| [`google-tasks/`](google-tasks/) | 查看和管理任务 | `https://github.com/cuebo/plugins/tree/main/google-tasks` |
+| [`google-calendar/`](google-calendar/) | 查询日程和忙闲状态，管理日程 | `https://github.com/cuebo/plugins/tree/main/google-calendar` |
 | [`github/`](github/) | 网页连接 GitHub，展示个人概览、贡献日历，并管理仓库、Issue 和 PR | `https://github.com/cuebo/plugins/tree/main/github` |
 | [`server-status/`](server-status/) | 展示服务器或 NAS 状态，并查询 Docker 容器卡片 | `https://github.com/cuebo/plugins/tree/main/server-status` |
 | [`telegram-groups/`](telegram-groups/) | 读取群消息、选群、回复、投票和群管理 | `https://github.com/cuebo/plugins/tree/main/telegram-groups` |
@@ -42,6 +48,8 @@ plugins/
 ```
 
 `plugin.json` 至少声明唯一的 `id`、`name`、`version`、`files` 和 `tools`。`files` 中写相对插件目录的脚本路径；仓库文件里的值可以留空，App 导入时会读取对应脚本并填入内容。`main.js` 用 `registerTool(name, function(argsJSON) { ... })` 注册与 `tools` 声明同名的工具，返回字符串；建议返回 JSON 字符串。可选的 `pe` 是注入 Agent 的插件使用说明，只写调用时需要的内容。
+
+插件使用新 App 功能时，在 `plugin.json` 声明 `"minAppVersion":"1.1"`；只有同版本的特定构建起可用时，再声明 `"minAppBuild":458`。索引生成器会同步这两个字段。支持该规则的 Cuebo 会在下载前显示升级提示并提供 App Store 入口，手动导入也会拦截。已发布的旧版 App 无法识别新增字段，因此首次使用前仍需升级到支持该规则的 App 版本。
 
 插件脚本运行在受限 JavaScript 环境中。可使用 `host.config`、`host.storage`、`host.choose`、`host.request`、`host.attachments`，以及在声明并启用对应能力后使用 `host.call` 调用浏览器、图片或运行环境能力。运行环境命令仅在插件工具内使用 `shell.execute`，省略环境 ID 时走用户为 Agent 选定的默认环境。设置 `ui:true` 并定义 `dashboard(ctx)`、`detail(ctx)`、可选的 `sheet(ctx)` 和 `actions`，就能在 Agent 的插件页展示原生界面。Agent 挂载该插件后，还可用 `host.ui("show", JSON.stringify({id:"demo",title:"标题",components:[{id:"text",component:"Text",text:"内容"},{id:"root",component:"Column",children:["text"]}]}))` 展示对话卡片；同一轮用相同 ID 的 `host.ui("update", JSON.stringify({...}))` 更新。页面和卡片可复用同一组件及动作。App 随附的[基础卡片插件](basic-cards/)提供可组合的信息卡片。网络请求通过 App 的 HTTPS 接口，首次访问未授权域名时自动请用户确认；同意后保存到该 Agent 的插件白名单。脚本不能直接使用 Node.js 或文件系统。不要把密钥写进仓库；需要密钥时使用 `config` 的 `secret` 字段，由用户在 App 中配置。
 

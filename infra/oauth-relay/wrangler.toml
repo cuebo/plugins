@@ -1,0 +1,9 @@
+name = "cuebo-oauth-relay"
+main = "worker.js"
+compatibility_date = "2026-11-29"
+
+[vars]
+NOTION_CLIENT_ID = "423d872b-594c-8178-a94a-0037e60ff2f3"
+GMAIL_CLIENT_ID = "1068316665399-ff37t8089vdc9us5jm9ut8a9sjakh38i.apps.googleusercontent.com"
+GA4_CLIENT_ID = "737736051652-9vhj6cnb2sq0p3t0e28ackjov4blfk12.apps.googleusercontent.com"
+GOOGLE_SERVICES_CLIENT_ID = "920439653112-00f08ag20l39goe615555a2sfd6jg8hb.apps.googleusercontent.com"

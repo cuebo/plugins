@@ -7,6 +7,10 @@
     "name": "Cloudflare",
     "description": "View zones, traffic, DNS, Workers, and Pages, and let the Agent safely manage common operations."
   },
+  "ga4": {
+    "name": "Google Analytics 4",
+    "description": "Query GA4 reports, realtime and funnels, inspect settings, and manage configuration with approval."
+  },
   "github": {
     "name": "GitHub",
     "description": "View profile, contribution calendar, and repository cards, and manage issues and pull requests."
@@ -15,13 +19,33 @@
     "name": "Gmail",
     "description": "Search and read mail, manage drafts, labels and inbox, and send email with approval."
   },
-  "ga4": {
-    "name": "Google Analytics 4",
-    "description": "Query GA4 reports, realtime and funnels, inspect settings, and manage configuration with approval."
+  "google-calendar": {
+    "name": "Google Calendar",
+    "description": "Read calendars and events; change events with approval."
+  },
+  "google-docs": {
+    "name": "Google Docs",
+    "description": "Read and edit Google Docs with approval for changes."
+  },
+  "google-drive": {
+    "name": "Google Drive",
+    "description": "Find and organize Drive files with approval for changes."
+  },
+  "google-sheets": {
+    "name": "Google Sheets",
+    "description": "Read and edit Sheets values and structure with approval."
+  },
+  "google-tasks": {
+    "name": "Google Tasks",
+    "description": "Read and manage task lists and tasks with approval."
   },
   "notion": {
     "name": "Notion",
     "description": "Find and read authorized Notion pages and data sources, then create pages or append content with confirmation."
+  },
+  "search-console": {
+    "name": "Search Console",
+    "description": "View search performance, URL indexing, and sitemaps."
   },
   "server-status": {
     "name": "Server Management",

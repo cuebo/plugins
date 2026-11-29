@@ -1,0 +1,155 @@
+{
+  "id": "search-console",
+  "name": "搜索与站点分析",
+  "description": "管理 Search Console 站点、搜索表现和站点地图。",
+  "pe": "仅按用户要求使用 Search Console。写入或删除前说明目标和影响，App 会逐次请求批准。遇到权限不足或配额限制要如实说明。",
+  "version": "1.0.0",
+  "minAppVersion": "1.1",
+  "files": {
+    "main.js": "main.js",
+    "scripts/google-api.js": "scripts/google-api.js"
+  },
+  "networkHosts": [
+    "www.googleapis.com",
+    "searchconsole.googleapis.com"
+  ],
+  "oauth": {
+    "provider": "search-console",
+    "clientID": "920439653112-00f08ag20l39goe615555a2sfd6jg8hb.apps.googleusercontent.com",
+    "authorizationURL": "https://oauth.myservers.plus/search-console/authorize",
+    "tokenURL": "https://oauth.myservers.plus/search-console/token",
+    "redirectURL": "https://oauth.myservers.plus/search-console",
+    "callbackURL": "cuebo://plugin-auth/search-console",
+    "scope": "https://www.googleapis.com/auth/webmasters",
+    "authorizationParameters": {
+      "access_type": "offline",
+      "prompt": "consent"
+    },
+    "consentDisclosure": {
+      "zh-Hans": "连接 搜索与站点分析 后，Cuebo 可按你的指令访问该服务的数据；写入操作需要逐次批准。相关工具结果可能发送给你配置的模型服务商。OAuth 中转仅交换和刷新令牌，不保存服务数据；令牌保存在本机钥匙串。你可随时断开连接。",
+      "en": "Connecting Search Console lets Cuebo access its data for your requests. Each write requires approval. Relevant results may be sent to your selected model provider. The OAuth relay exchanges and refreshes tokens without storing service data; tokens stay in the iOS Keychain. You can disconnect at any time."
+    },
+    "privacyURL": "https://oauth.myservers.plus/privacy",
+    "tokenField": "token",
+    "apiHosts": [
+      "www.googleapis.com",
+      "searchconsole.googleapis.com"
+    ]
+  },
+  "config": [
+    {
+      "id": "token",
+      "title": "搜索与站点分析 授权令牌",
+      "type": "secret",
+      "required": true
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_sites",
+      "displayName": {
+        "zh-Hans": "列出站点",
+        "en": "List sites"
+      },
+      "description": "列出站点。"
+    },
+    {
+      "name": "search_analytics",
+      "displayName": {
+        "zh-Hans": "查询搜索表现",
+        "en": "Search analytics"
+      },
+      "description": "查询搜索表现。",
+      "parameters": {
+        "request_json": {
+          "type": "string",
+          "required": true
+        },
+        "site_url": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "inspect_url",
+      "displayName": {
+        "zh-Hans": "检查网址收录",
+        "en": "Inspect URL"
+      },
+      "description": "检查网址收录。",
+      "parameters": {
+        "inspection_url": {
+          "type": "string",
+          "required": true
+        },
+        "language": {
+          "type": "string"
+        },
+        "site_url": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "list_sitemaps",
+      "displayName": {
+        "zh-Hans": "列出站点地图",
+        "en": "List sitemaps"
+      },
+      "description": "列出站点地图。",
+      "parameters": {
+        "site_url": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "submit_sitemap",
+      "displayName": {
+        "zh-Hans": "提交站点地图",
+        "en": "Submit sitemap"
+      },
+      "description": "提交站点地图。",
+      "requiresApproval": true,
+      "parameters": {
+        "site_url": {
+          "type": "string",
+          "required": true
+        },
+        "sitemap_url": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "delete_sitemap",
+      "displayName": {
+        "zh-Hans": "移除站点地图",
+        "en": "Remove sitemap"
+      },
+      "description": "移除站点地图。",
+      "requiresApproval": true,
+      "parameters": {
+        "site_url": {
+          "type": "string",
+          "required": true
+        },
+        "sitemap_url": {
+          "type": "string",
+          "required": true
+        }
+      }
+    }
+  ],
+  "localizations": {
+    "en": {
+      "name": "Search Console",
+      "description": "View search performance, URL indexing, and sitemaps.",
+      "pe": "Use Search Console only as requested. Explain the target and impact before writing or deleting; the app asks for approval for each write."
+    }
+  }
+}

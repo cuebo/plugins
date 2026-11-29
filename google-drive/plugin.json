@@ -1,0 +1,206 @@
+{
+  "id": "google-drive",
+  "name": "Google 云端硬盘",
+  "description": "搜索和整理云端硬盘文件，写入前确认。",
+  "pe": "仅按用户要求使用 Google Drive。写入或删除前说明目标和影响，App 会逐次请求批准。遇到权限不足或配额限制要如实说明。",
+  "version": "1.0.0",
+  "minAppVersion": "1.1",
+  "files": {
+    "main.js": "main.js",
+    "scripts/google-api.js": "scripts/google-api.js"
+  },
+  "networkHosts": [
+    "www.googleapis.com"
+  ],
+  "oauth": {
+    "provider": "google-drive",
+    "clientID": "920439653112-00f08ag20l39goe615555a2sfd6jg8hb.apps.googleusercontent.com",
+    "authorizationURL": "https://oauth.myservers.plus/google-drive/authorize",
+    "tokenURL": "https://oauth.myservers.plus/google-drive/token",
+    "redirectURL": "https://oauth.myservers.plus/google-drive",
+    "callbackURL": "cuebo://plugin-auth/google-drive",
+    "scope": "https://www.googleapis.com/auth/drive",
+    "authorizationParameters": {
+      "access_type": "offline",
+      "prompt": "consent"
+    },
+    "consentDisclosure": {
+      "zh-Hans": "连接 Google 云端硬盘 后，Cuebo 可按你的指令访问该服务的数据；写入操作需要逐次批准。相关工具结果可能发送给你配置的模型服务商。OAuth 中转仅交换和刷新令牌，不保存服务数据；令牌保存在本机钥匙串。你可随时断开连接。",
+      "en": "Connecting Google Drive lets Cuebo access its data for your requests. Each write requires approval. Relevant results may be sent to your selected model provider. The OAuth relay exchanges and refreshes tokens without storing service data; tokens stay in the iOS Keychain. You can disconnect at any time."
+    },
+    "privacyURL": "https://oauth.myservers.plus/privacy",
+    "tokenField": "token",
+    "apiHosts": [
+      "www.googleapis.com"
+    ]
+  },
+  "config": [
+    {
+      "id": "token",
+      "title": "Google 云端硬盘 授权令牌",
+      "type": "secret",
+      "required": true
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_files",
+      "displayName": {
+        "zh-Hans": "搜索文件",
+        "en": "Find files"
+      },
+      "description": "搜索文件。",
+      "parameters": {
+        "limit": {
+          "type": "number"
+        },
+        "page_token": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "name": "get_file",
+      "displayName": {
+        "zh-Hans": "查看文件",
+        "en": "Get file"
+      },
+      "description": "查看文件。",
+      "parameters": {
+        "file_id": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "create_folder",
+      "displayName": {
+        "zh-Hans": "创建文件夹",
+        "en": "Create folder"
+      },
+      "description": "创建文件夹。",
+      "requiresApproval": true,
+      "parameters": {
+        "name": {
+          "type": "string",
+          "required": true
+        },
+        "parent_id": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "name": "update_file",
+      "displayName": {
+        "zh-Hans": "修改文件信息",
+        "en": "Update file metadata"
+      },
+      "description": "修改文件信息。",
+      "requiresApproval": true,
+      "parameters": {
+        "description": {
+          "type": "string"
+        },
+        "file_id": {
+          "type": "string",
+          "required": true
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "name": "move_file",
+      "displayName": {
+        "zh-Hans": "移动文件",
+        "en": "Move file"
+      },
+      "description": "移动文件。",
+      "requiresApproval": true,
+      "parameters": {
+        "current_folder_id": {
+          "type": "string",
+          "required": true
+        },
+        "file_id": {
+          "type": "string",
+          "required": true
+        },
+        "target_folder_id": {
+          "type": "string",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "copy_file",
+      "displayName": {
+        "zh-Hans": "复制文件",
+        "en": "Copy file"
+      },
+      "description": "复制文件。",
+      "requiresApproval": true,
+      "parameters": {
+        "file_id": {
+          "type": "string",
+          "required": true
+        },
+        "name": {
+          "type": "string"
+        },
+        "parent_id": {
+          "type": "string"
+        }
+      }
+    },
+    {
+      "name": "set_trash",
+      "displayName": {
+        "zh-Hans": "管理回收站",
+        "en": "Move or restore file"
+      },
+      "description": "管理回收站。",
+      "requiresApproval": true,
+      "parameters": {
+        "file_id": {
+          "type": "string",
+          "required": true
+        },
+        "trashed": {
+          "type": "boolean",
+          "required": true
+        }
+      }
+    },
+    {
+      "name": "list_permissions",
+      "displayName": {
+        "zh-Hans": "查看共享权限",
+        "en": "List permissions"
+      },
+      "description": "查看共享权限。",
+      "parameters": {
+        "file_id": {
+          "type": "string",
+          "required": true
+        },
+        "page_token": {
+          "type": "string"
+        }
+      }
+    }
+  ],
+  "localizations": {
+    "en": {
+      "name": "Google Drive",
+      "description": "Find and organize Drive files with approval for changes.",
+      "pe": "Use Google Drive only as requested. Explain the target and impact before writing or deleting; the app asks for approval for each write."
+    }
+  }
+}

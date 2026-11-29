@@ -9,7 +9,7 @@ assert.equal(home.status, 200);
 assert.match(await home.text(), /Cuebo/);
 const homeHTML = await (await worker.fetch(new Request("https://oauth.myservers.plus/"))).text();
 assert.match(homeHTML, /href="\/privacy"/);
-assert.match(homeHTML, /Gmail and Google Analytics 4/);
+assert.match(homeHTML, /Gmail, Google Analytics 4, Search Console, Drive, Docs, Sheets, Tasks, and Calendar/);
 assert.match(homeHTML, /GA4 plugin/);
 const privacy = await worker.fetch(new Request("https://oauth.myservers.plus/privacy"));
 assert.equal(privacy.status, 200);
@@ -20,6 +20,58 @@ assert.equal(callback.status, 302);
 assert.equal(callback.headers.get("cache-control"), "no-store");
 assert.equal(callback.headers.get("referrer-policy"), "no-referrer");
 assert.equal(callback.headers.get("location"), "cuebo://plugin-auth/cloudflare?code=a%2Bb&state=nonce");
+const googleServicesEnv = {GOOGLE_SERVICES_CLIENT_ID:"services-client", GOOGLE_SERVICES_CLIENT_SECRET:"services-secret"};
+const servicesVerifier = "v".repeat(64);
+const servicesChallenge = createHash("sha256").update(servicesVerifier).digest("base64url");
+for (const [provider, scope] of Object.entries({
+  "search-console":"https://www.googleapis.com/auth/webmasters",
+  "google-drive":"https://www.googleapis.com/auth/drive",
+  "google-docs":"https://www.googleapis.com/auth/documents",
+  "google-sheets":"https://www.googleapis.com/auth/spreadsheets",
+  "google-tasks":"https://www.googleapis.com/auth/tasks",
+  "google-calendar":"https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/calendar.freebusy",
+})) {
+  const auth = new URL(`https://oauth.myservers.plus/${provider}/authorize`);
+  for (const [key, value] of Object.entries({client_id:"services-client", redirect_uri:`https://oauth.myservers.plus/${provider}`,
+    response_type:"code", scope, access_type:"offline", prompt:"consent", state:"s".repeat(43),
+    code_challenge:servicesChallenge, code_challenge_method:"S256"})) auth.searchParams.set(key, value);
+  assert.equal((await worker.fetch(new Request(auth))).status, 503);
+  const started = await worker.fetch(new Request(auth), googleServicesEnv);
+  assert.equal(started.status, 302);
+  const googleAuth = new URL(started.headers.get("location"));
+  assert.equal(googleAuth.origin, "https://accounts.google.com");
+  assert.equal(googleAuth.searchParams.get("scope"), scope);
+  const callback = new URL(`https://oauth.myservers.plus/${provider}`);
+  callback.searchParams.set("state", googleAuth.searchParams.get("state"));
+  callback.searchParams.set("code", "one-time-code");
+  const result = await worker.fetch(new Request(callback), googleServicesEnv);
+  assert.equal(result.status, 302);
+  const appCallback = new URL(result.headers.get("location"));
+  assert.equal(appCallback.searchParams.get("state"), "s".repeat(43));
+  assert.equal(appCallback.hostname, "plugin-auth");
+  assert.equal(appCallback.pathname, `/${provider}`);
+  const ticket = appCallback.searchParams.get("code");
+  const wrongProvider = provider === "google-drive" ? "google-docs" : "google-drive";
+  const wrongCallback = new URL(`https://oauth.myservers.plus/${wrongProvider}`);
+  wrongCallback.searchParams.set("state", googleAuth.searchParams.get("state"));
+  wrongCallback.searchParams.set("code", "one-time-code");
+  assert.equal((await worker.fetch(new Request(wrongCallback), googleServicesEnv)).status, 400);
+  const originalServiceFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    assert.equal(url, "https://oauth2.googleapis.com/token");
+    assert.equal(new URLSearchParams(options.body).get("redirect_uri"), `https://oauth.myservers.plus/${provider}`);
+    return new Response(JSON.stringify({access_token:"access", refresh_token:"refresh", expires_in:3600}), {status:200});
+  };
+  try {
+    const form = new URLSearchParams({client_id:"services-client", grant_type:"authorization_code", code:ticket,
+      code_verifier:servicesVerifier, redirect_uri:`https://oauth.myservers.plus/${provider}`});
+    const tokenRequest = () => new Request(`https://oauth.myservers.plus/${provider}/token`,
+      {method:"POST", headers:{"content-type":"application/x-www-form-urlencoded"}, body:form});
+    assert.equal((await worker.fetch(tokenRequest(), googleServicesEnv)).status, 200);
+    assert.equal((await worker.fetch(new Request(`https://oauth.myservers.plus/${wrongProvider}/token`,
+      {method:"POST", headers:{"content-type":"application/x-www-form-urlencoded"}, body:form}), googleServicesEnv)).status, 400);
+  } finally { globalThis.fetch = originalServiceFetch; }
+}
 for (const path of ["/../cloudflare", "/cloudflare?code=x", "/cloudflare?state=x"]) {
   assert.equal((await worker.fetch(new Request(`https://oauth.myservers.plus${path}`))).status, 400);
 }
