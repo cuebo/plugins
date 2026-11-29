@@ -3,8 +3,9 @@
   "name": "Google 文档",
   "description": "读取和编辑 Google 文档，写入前确认。",
   "pe": "仅按用户要求使用 Google Docs。写入或删除前说明目标和影响，App 会逐次请求批准。遇到权限不足或配额限制要如实说明。",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.1",
+  "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/google-docs.png",
   "files": {
     "main.js": "main.js",
     "scripts/google-api.js": "scripts/google-api.js"

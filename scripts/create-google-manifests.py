@@ -79,7 +79,8 @@ for service_id, (english, chinese, description, en_description, scope, hosts, to
     manifest = {
         "id": service_id, "name": chinese, "description": description,
         "pe": f"仅按用户要求使用 {english}。写入或删除前说明目标和影响，App 会逐次请求批准。遇到权限不足或配额限制要如实说明。",
-        "version": "1.0.0", "minAppVersion": "1.1",
+        "version": "1.0.1", "minAppVersion": "1.1",
+        "iconURL": f"https://raw.githubusercontent.com/cuebo/plugins/main/icons/{service_id}.png",
         "files": {"main.js": "main.js", "scripts/google-api.js": "scripts/google-api.js"},
         "networkHosts": hosts,
         "oauth": {

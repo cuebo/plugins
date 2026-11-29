@@ -100,8 +100,8 @@
           "description": "Read calendars and events; change events with approval."
         }
       },
-      "iconURL": null,
-      "version": "1.0.0",
+      "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/google-calendar.png",
+      "version": "1.0.1",
       "path": "google-calendar",
       "toolCount": 7,
       "networkHosts": [
@@ -119,8 +119,8 @@
           "description": "Read and edit Google Docs with approval for changes."
         }
       },
-      "iconURL": null,
-      "version": "1.0.0",
+      "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/google-docs.png",
+      "version": "1.0.1",
       "path": "google-docs",
       "toolCount": 5,
       "networkHosts": [
@@ -138,8 +138,8 @@
           "description": "Find and organize Drive files with approval for changes."
         }
       },
-      "iconURL": null,
-      "version": "1.0.0",
+      "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/google-drive.png",
+      "version": "1.0.1",
       "path": "google-drive",
       "toolCount": 8,
       "networkHosts": [
@@ -157,8 +157,8 @@
           "description": "Read and edit Sheets values and structure with approval."
         }
       },
-      "iconURL": null,
-      "version": "1.0.0",
+      "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/google-sheets.png",
+      "version": "1.0.1",
       "path": "google-sheets",
       "toolCount": 7,
       "networkHosts": [
@@ -176,8 +176,8 @@
           "description": "Read and manage task lists and tasks with approval."
         }
       },
-      "iconURL": null,
-      "version": "1.0.0",
+      "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/google-tasks.png",
+      "version": "1.0.1",
       "path": "google-tasks",
       "toolCount": 7,
       "networkHosts": [
@@ -213,8 +213,8 @@
           "description": "View search performance, URL indexing, and sitemaps."
         }
       },
-      "iconURL": null,
-      "version": "1.0.0",
+      "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/search-console.png",
+      "version": "1.0.1",
       "path": "search-console",
       "toolCount": 6,
       "networkHosts": [
