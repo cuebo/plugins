@@ -7,6 +7,13 @@ const {default: worker} = await import(`data:text/javascript,${encodeURIComponen
 const home = await worker.fetch(new Request("https://oauth.myservers.plus/"));
 assert.equal(home.status, 200);
 assert.match(await home.text(), /Cuebo/);
+const homeHTML = await (await worker.fetch(new Request("https://oauth.myservers.plus/"))).text();
+assert.match(homeHTML, /href="\/privacy"/);
+assert.match(homeHTML, /Gmail plugin/);
+const privacy = await worker.fetch(new Request("https://oauth.myservers.plus/privacy"));
+assert.equal(privacy.status, 200);
+assert.match(await privacy.text(), /Limited Use requirements/);
+assert.equal((await worker.fetch(new Request("https://oauth.myservers.plus/support"))).status, 200);
 const callback = await worker.fetch(new Request("https://oauth.myservers.plus/cloudflare?code=a%2Bb&state=nonce&extra=secret"));
 assert.equal(callback.status, 302);
 assert.equal(callback.headers.get("cache-control"), "no-store");

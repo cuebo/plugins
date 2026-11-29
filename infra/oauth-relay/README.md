@@ -6,4 +6,6 @@ Notion 使用专用的 `/notion/authorize`、`/notion` 和 `/notion/token`：Wor
 
 Gmail 使用独立的 `/gmail/authorize`、`/gmail` 和 `/gmail/token`，按相同方式绑定 PKCE 和回调 state。Google Cloud 的 Web OAuth 客户端回调为 `https://oauth.myservers.plus/gmail`。Worker 需要 `GMAIL_CLIENT_ID` 和 Secret 类型的 `GMAIL_CLIENT_SECRET`；授权请求固定为 `gmail.modify` 与 `gmail.labels`，要求离线访问。Worker 不保存 Gmail 邮件或令牌，令牌交换结果只返回 App；客户端密钥不得进入 App、插件包或 Git 仓库。
 
+公开的 `/`、`/privacy`、`/support` 页面用于 Google OAuth 品牌验证。首页说明 Cuebo 和 Gmail 功能，并链接同域名的隐私政策；更新 Gmail 的实际数据流时同步检查这些页面。
+
 修改代码后需将同一版本部署到 Cloudflare，并运行 `node infra/oauth-relay/worker.test.mjs`。部署后用无效示例授权码检查 HTTP 302 的 `Location`，不要让 HTTP 客户端跟随跳转；空参数应返回 400。Notion 的真实授权与刷新需用已注册的开发者连接联调。

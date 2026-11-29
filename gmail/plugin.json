@@ -15,6 +15,11 @@
     "callbackURL":"cuebo://plugin-auth/gmail",
     "scope":"https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/gmail.labels",
     "authorizationParameters":{"access_type":"offline","prompt":"consent"},
+    "consentDisclosure":{
+      "zh-Hans":"连接 Gmail 后，Cuebo 可按你的指令搜索和阅读邮件、管理草稿与标签，并在你批准后发送或整理邮件。为让 Agent 完成任务，相关邮件标题、正文或小型文本附件可能发送给你配置的模型服务商。OAuth 中转服务只交换和刷新令牌，不保存邮件；令牌保存在本机钥匙串。你可以随时在插件设置中断开连接，并在 Google 账号中撤销权限。请先查看模型服务商的数据政策和 Cuebo 隐私政策。",
+      "en":"If you connect Gmail, Cuebo can search and read mail, manage drafts and labels, and send or organize mail after your approval. To complete an Agent task, relevant message headers, body text or small text attachments may be sent to the model provider you configured. The OAuth relay exchanges and refreshes tokens but does not store mail; tokens are kept in the iOS Keychain. You can disconnect the plugin and revoke access in your Google Account. Review your model provider's data practices and Cuebo's Privacy Policy before continuing."
+    },
+    "privacyURL":"https://oauth.myservers.plus/privacy",
     "tokenField":"token",
     "apiHosts":["gmail.googleapis.com"]
   },
