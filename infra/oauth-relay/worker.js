@@ -16,7 +16,8 @@ const GOOGLE_SERVICES = Object.freeze({
   "google-tasks":"https://www.googleapis.com/auth/tasks",
   "google-calendar":"https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/calendar.freebusy",
 });
-const MAX_AUTH_AGE_MS = 10 * 60 * 1000;
+// Account sign-in and two-step verification can take longer than ten minutes.
+const MAX_AUTH_AGE_MS = 30 * 60 * 1000;
 const LOCAL_REFRESH_SECONDS = 7 * 24 * 60 * 60;
 
 const PAGE_STYLE = "body{font:16px -apple-system,BlinkMacSystemFont,sans-serif;max-width:46rem;margin:5rem auto;padding:0 24px;line-height:1.7;color:#202124}h1,h2{line-height:1.25}a{color:#1769d2}small{color:#62666a}nav a{margin-right:1rem}section{margin-top:2rem}";
