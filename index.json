@@ -204,6 +204,24 @@
       ]
     },
     {
+      "id": "qbittorrent",
+      "name": "qBittorrent",
+      "description": "通过 API Key 查看下载状态、查找任务和分类，并在确认后添加、暂停、继续或删除任务。",
+      "localizations": {
+        "en": {
+          "name": "qBittorrent",
+          "description": "View transfer status and torrents with an API key; add and manage torrents with approval."
+        }
+      },
+      "iconURL": null,
+      "version": "1.0.0",
+      "path": "qbittorrent",
+      "toolCount": 10,
+      "networkHosts": [],
+      "minAppVersion": "1.1",
+      "minAppBuild": 458
+    },
+    {
       "id": "search-console",
       "name": "搜索与站点分析",
       "description": "管理 Search Console 站点、搜索表现和站点地图。",

@@ -18,6 +18,7 @@ App 读取根目录的 [`index.json`](index.json) 展示可安装插件。索引
 | [`google-tasks/`](google-tasks/) | 查看和管理任务 | `https://github.com/cuebo/plugins/tree/main/google-tasks` |
 | [`google-calendar/`](google-calendar/) | 查询日程和忙闲状态，管理日程 | `https://github.com/cuebo/plugins/tree/main/google-calendar` |
 | [`github/`](github/) | 网页连接 GitHub，展示个人概览、贡献日历，并管理仓库、Issue 和 PR | `https://github.com/cuebo/plugins/tree/main/github` |
+| [`qbittorrent/`](qbittorrent/) | 用 API Key 查看下载任务，并确认后添加、暂停、继续、分类和删除任务 | `https://github.com/cuebo/plugins/tree/main/qbittorrent` |
 | [`server-status/`](server-status/) | 展示服务器或 NAS 状态，并查询 Docker 容器卡片 | `https://github.com/cuebo/plugins/tree/main/server-status` |
 | [`telegram-groups/`](telegram-groups/) | 读取群消息、选群、回复、投票和群管理 | `https://github.com/cuebo/plugins/tree/main/telegram-groups` |
 | [`twitter/`](twitter/) | 免登录读取公开 X 内容；使用开发者令牌搜索并管理账号操作 | `https://github.com/cuebo/plugins/tree/main/twitter` |

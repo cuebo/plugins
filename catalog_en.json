@@ -43,6 +43,10 @@
     "name": "Notion",
     "description": "Find and read authorized Notion pages and data sources, then create pages or append content with confirmation."
   },
+  "qbittorrent": {
+    "name": "qBittorrent",
+    "description": "View transfer status and torrents with an API key; add and manage torrents with approval."
+  },
   "search-console": {
     "name": "Search Console",
     "description": "View search performance, URL indexing, and sitemaps."
