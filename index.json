@@ -213,8 +213,8 @@
           "description": "View transfer status and torrents with an API key; add and manage torrents with approval."
         }
       },
-      "iconURL": null,
-      "version": "1.0.0",
+      "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/qbittorrent.png",
+      "version": "1.0.1",
       "path": "qbittorrent",
       "toolCount": 10,
       "networkHosts": [],
