@@ -72,6 +72,7 @@ function renderDetail(card, cardId, accent) {
     return {id:id+"-"+suffix,stack:{axis:"PLUGIN_STACK_AXIS_HORIZONTAL",spacing:8,children:children}};
   }
   var body = [];
+  if (card.imageURL) body.push({id:id+"-image",image:{url:card.imageURL,mode:"PLUGIN_IMAGE_MODE_FIT"}});
   if (card.subtitle) body.push(label("subtitle",card.subtitle,13,"PLUGIN_FONT_WEIGHT_REGULAR",true));
   if (card.headline) body.push(label("headline",card.headline,22,"PLUGIN_FONT_WEIGHT_BOLD",false));
   if (card.detail) body.push(label("description",card.detail,14,"PLUGIN_FONT_WEIGHT_REGULAR",true));
@@ -134,6 +135,17 @@ function renderCard(card, index, summary) {
   if (card.icon) header.push(icon("header-icon",card.icon,true));
   header.push({id:id+"-header-copy",stack:{spacing:2,children:headerText}});
   var body = [{id:id+"-header",stack:{axis:"PLUGIN_STACK_AXIS_HORIZONTAL",spacing:8,children:header}}];
+  if (card.imageURL) {
+    var imageText = [label("title",card.title,14,"PLUGIN_FONT_WEIGHT_SEMIBOLD",false,14)];
+    if (card.subtitle) imageText.push(label("subtitle",card.subtitle,10,"PLUGIN_FONT_WEIGHT_REGULAR",true,22));
+    body = [{id:id+"-image",image:{url:card.imageURL,height:118}},
+      {id:id+"-image-copy",stack:{spacing:3,padding:10,children:imageText}}];
+    if (card.headline || card.detail || (card.facts && card.facts.length) || card.resource || card.points || card.steps || (card.footer && card.footer.length) || (card.actions && card.actions.length)) {
+      if (summary) summary.shortened = true;
+    }
+    return {id:id,card:{children:body,detailTitle:card.title,detailChildren:renderDetail(card,id,accent),expandOnTap:true,
+      appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE",accent:accent},aspectRatio:1,padding:0,spacing:0}};
+  }
   var bottom = [];
   var hasResource = !!card.resource;
   var hasChart = !!(card.points && card.points.length >= 2);
@@ -179,6 +191,30 @@ function renderCard(card, index, summary) {
   }
   return {id:id,card:{children:body,bottomChildren:bottom,detailTitle:card.title,detailChildren:renderDetail(card,id,accent),expandOnTap:true,
     appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE",accent:accent},aspectRatio:1,padding:8,spacing:4}};
+}
+
+function renderWideImageCard(card, index, summary) {
+  var id = "basic-wide-image-" + index;
+  var accent = "PLUGIN_ACCENT_" + (card.accent || "blue").toUpperCase();
+  function label(suffix, value, size, weight, muted, maxUnits) {
+    var content = {text:compactText(value,maxUnits,summary),fontSize:size,weight:weight};
+    if (muted) content.style = "PLUGIN_TEXT_STYLE_SUBTITLE";
+    return {id:id+"-"+suffix,text:content};
+  }
+  var copy = [];
+  if (card.subtitle) copy.push(label("eyebrow",card.subtitle,10,"PLUGIN_FONT_WEIGHT_SEMIBOLD",true,30));
+  copy.push(label("title",card.title,17,"PLUGIN_FONT_WEIGHT_BOLD",false,28));
+  if (card.headline || card.detail) copy.push(label("summary",card.headline || card.detail,11,"PLUGIN_FONT_WEIGHT_REGULAR",true,44));
+  copy.push({id:id+"-spacer",spacer:{length:0}});
+  if (card.footer && card.footer.length) copy.push(label("footer",card.footer[0].text,10,"PLUGIN_FONT_WEIGHT_REGULAR",true,32));
+  if ((card.facts && card.facts.length) || card.resource || card.points || card.steps || (card.actions && card.actions.length) || (card.footer && card.footer.length > 1) || (card.headline && card.detail)) {
+    if (summary) summary.shortened = true;
+  }
+  return {id:id,card:{children:[{id:id+"-row",stack:{axis:"PLUGIN_STACK_AXIS_HORIZONTAL",spacing:0,children:[
+    {id:id+"-image",image:{url:card.imageURL,width:136,height:156}},
+    {id:id+"-copy",stack:{spacing:4,padding:12,children:copy}}
+  ]}}],detailTitle:card.title,detailChildren:renderDetail(card,id,accent),expandOnTap:true,
+    appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE",accent:accent},height:156,padding:0,spacing:0}};
 }
 
 // Information cards use the full chat width and let the quoted text wrap to
@@ -233,9 +269,11 @@ function showCards(raw) {
     if (item.type != null && item.type !== "compact") throw new Error("卡片类型无效");
     var card = {
       title:requiredText(item.title, "卡片标题", 60),
+      layout:optionalText(item.layout, "卡片布局", 12) || "square",
       subtitle:optionalText(item.subtitle, "卡片副标题", 120),
       icon:optionalSymbol(item.icon),
       accent:optionalText(item.accent, "强调色", 10) || "blue",
+      imageURL:optionalURL(item.image_url),
       headline:optionalText(item.headline, "主要内容", 100),
       detail:optionalText(item.detail, "补充内容", 160),
       facts:optionalItems(item.facts, 4).map(function(fact) { return note(fact, "事实"); }),
@@ -246,6 +284,8 @@ function showCards(raw) {
           url:requiredText(optionalURL(action.url), "操作链接", 2048)};
       })
     };
+    if (["square", "wide"].indexOf(card.layout) < 0) throw new Error("卡片布局无效");
+    if (card.layout === "wide" && !card.imageURL) throw new Error("横向图片卡片需要图片地址");
     if (["blue", "green", "orange", "purple", "teal", "red"].indexOf(card.accent) < 0) throw new Error("强调色无效");
     if (item.resource != null) {
       var resource = item.resource;
@@ -266,11 +306,12 @@ function showCards(raw) {
       card.steps = steps.map(function(step) { return {title:requiredText(step.title, "步骤名称", 30)}; });
       card.currentStep = item.current_step;
     }
-    if (!card.headline && !card.detail && !card.facts.length && !card.resource && !card.points && !card.steps && !card.footer.length) throw new Error("卡片内容不能为空");
+    if (!card.imageURL && !card.headline && !card.detail && !card.facts.length && !card.resource && !card.points && !card.steps && !card.footer.length) throw new Error("卡片内容不能为空");
     var summary = {shortened:false};
-    var rendered = renderCard(card,index,summary);
+    var rendered = card.layout === "wide" ? renderWideImageCard(card,index,summary) : renderCard(card,index,summary);
     if (summary.shortened) shortenedCards.push(index + 1);
-    compactCards.push(rendered);
+    if (card.layout === "wide") { flushCompactCards(); components.push(rendered); }
+    else compactCards.push(rendered);
   });
   flushCompactCards();
   var id = "basic" + Date.now().toString(36) + Math.floor(Math.random() * 1000000000).toString(36);
@@ -331,10 +372,23 @@ function basicCardExamplesGrid(gridId, prefix) {
 
 function dashboard(ctx) {
   var english = basicCardEnglish();
+  var imageExamples = english ? [
+    {title:"Lakeside trail",subtitle:"Photo card · sample",imageURL:"https://fastly.picsum.photos/id/10/600/400.jpg?hmac=ZlspMbtctszgmMWVZVnqoGjbDO3Fh8zM51N1LAa6WI4",detail:"The preview prioritizes the image; tap to see the full description."},
+    {title:"Coffee shop",subtitle:"Photo card · sample",imageURL:"https://fastly.picsum.photos/id/42/600/400.jpg?hmac=xu2H-JM2iZFaiBN-UgpmCMa3sFj-L53aoSCIbC91RjI",detail:"The picture is loaded from a public HTTPS URL."}
+  ] : [
+    {title:"湖边步道",subtitle:"图片卡片 · 示例",imageURL:"https://fastly.picsum.photos/id/10/600/400.jpg?hmac=ZlspMbtctszgmMWVZVnqoGjbDO3Fh8zM51N1LAa6WI4",detail:"卡片优先展示图片，点击后查看完整说明。"},
+    {title:"咖啡馆",subtitle:"图片卡片 · 示例",imageURL:"https://fastly.picsum.photos/id/42/600/400.jpg?hmac=xu2H-JM2iZFaiBN-UgpmCMa3sFj-L53aoSCIbC91RjI",detail:"图片通过公开 HTTPS 地址加载。"}
+  ];
+  var wideExample = english ? {title:"Portrait exhibition",subtitle:"Exhibition · sample",headline:"A visual story of people and light",imageURL:"https://images.unsplash.com/photo-1585883307935-fe5cd6faea56?w=600&q=80",footer:[{text:"Weekend idea · tap for details"}],detail:"A wide card keeps the portrait on the left and the main information on the right. Sample content only."}
+    : {title:"光影肖像展",subtitle:"展览 · 示例内容",headline:"一场关于人物与光线的视觉记录",imageURL:"https://images.unsplash.com/photo-1585883307935-fe5cd6faea56?w=600&q=80",footer:[{text:"周末灵感 · 点击查看详情"}],detail:"横向卡片左侧展示人物封面，右侧给出标题和简短说明。仅为设计示例。"};
   return {
     title:english?"Basic Cards":"基础卡片",
     components:[
       {id:"demo-label",text:{text:english?"Tap a card for details · Sample data for preview only":"点击卡片查看完整信息 · 示例数据仅用于预览",style:"PLUGIN_TEXT_STYLE_CAPTION"}},
+      {id:"wide-demo-label",text:{text:english?"Wide image card":"横向图片卡片",style:"PLUGIN_TEXT_STYLE_TITLE"}},
+      renderWideImageCard(wideExample,"demo"),
+      {id:"image-demo-label",text:{text:english?"Image cards":"图片卡片",style:"PLUGIN_TEXT_STYLE_TITLE"}},
+      {id:"image-demo-grid",grid:{columns:2,spacing:10,children:imageExamples.map(function(card,index) { return renderCard(card,"image-"+index); })}},
       basicCardExamplesGrid("demo-grid",""),
       renderInformationCard(english?
         {title:"Information",subtitle:"Example · verified content",contents:["A concise conclusion or excerpt can be displayed here.","Separate points have a little space between them within the quote block."],accent:"blue"}:

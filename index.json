@@ -4,17 +4,19 @@
     {
       "id": "basic-cards",
       "name": "基础卡片",
-      "description": "展示单行信息卡与双列摘要卡，适用于已核实的结论、说明、资源、趋势和状态。",
+      "description": "展示单行信息卡、双列摘要卡，以及方形和横向图片卡。",
       "localizations": {
         "en": {
           "name": "Basic Cards",
-          "description": "Show full-width information cards and two-column summary cards for verified findings, explanations, resources, trends, and status."
+          "description": "Show information cards, compact summaries, and square or wide image cards."
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/cuebo.png",
-      "version": "1.14.1",
+      "version": "1.14.2",
       "path": "basic-cards",
       "toolCount": 2,
+      "minAppVersion": "1.3",
+      "minAppBuild": 463,
       "networkHosts": []
     },
     {

@@ -169,7 +169,29 @@ assert.throws(() => registered.show_cards(JSON.stringify({cards: [
 assert.throws(() => registered.show_cards(JSON.stringify({cards: [
   {type: 'unknown', title: '未知', content: '内容'}
 ]})), /卡片类型无效/);
-assert.equal(context.dashboard({config: {}}).components[2].card.children[2].stack.children[1].stack.children[1].text.text.includes('引用区'), true);
+const dashboard = context.dashboard({config: {}});
+const informationDemo = dashboard.components.find(node => node.id === 'basic-information-demo');
+assert.equal(informationDemo.card.children[2].stack.children[1].stack.children[1].text.text.includes('引用区'), true);
+const imageURL = 'https://example.com/image.jpg';
+const imageResult = JSON.parse(registered.show_cards(JSON.stringify({cards: [
+  {title: '方形图片', subtitle: '示例', image_url: imageURL},
+  {title: '横向图片', subtitle: '示例', headline: '图片在左，文字在右', image_url: imageURL, layout: 'wide'}
+]})));
+assert.equal(imageResult.shown, true);
+assert.equal(shown.components.length, 2);
+const squareImage = shown.components[0].grid.children[0].card;
+assert.equal(squareImage.padding, 0);
+assert.equal(squareImage.aspectRatio, 1);
+assert.equal(squareImage.children[0].image.url, imageURL);
+assert.equal(squareImage.detailChildren[0].image.mode, 'PLUGIN_IMAGE_MODE_FIT');
+const wideImage = shown.components[1].card;
+assert.equal(wideImage.padding, 0);
+assert.equal(wideImage.height, 156);
+assert.equal(wideImage.children[0].stack.children[0].image.url, imageURL);
+assert.equal(wideImage.detailChildren[0].image.mode, 'PLUGIN_IMAGE_MODE_FIT');
+assert.throws(() => registered.show_cards(JSON.stringify({cards: [
+  {title: '缺少图片', layout: 'wide', headline: '文字'}
+]})), /需要图片地址/);
 assert.throws(() => registered.show_cards(JSON.stringify({cards: [
   {title: '文件', resource: {title: '秘密', url: 'file:///private/secret'}}
 ]})), /链接无效/);
