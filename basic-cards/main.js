@@ -379,8 +379,8 @@ function dashboard(ctx) {
     {title:"湖边步道",subtitle:"图片卡片 · 示例",imageURL:"https://fastly.picsum.photos/id/10/600/400.jpg?hmac=ZlspMbtctszgmMWVZVnqoGjbDO3Fh8zM51N1LAa6WI4",detail:"卡片优先展示图片，点击后查看完整说明。"},
     {title:"咖啡馆",subtitle:"图片卡片 · 示例",imageURL:"https://fastly.picsum.photos/id/42/600/400.jpg?hmac=xu2H-JM2iZFaiBN-UgpmCMa3sFj-L53aoSCIbC91RjI",detail:"图片通过公开 HTTPS 地址加载。"}
   ];
-  var wideExample = english ? {title:"Portrait exhibition",subtitle:"Exhibition · sample",headline:"A visual story of people and light",imageURL:"https://images.unsplash.com/photo-1585883307935-fe5cd6faea56?w=600&q=80",footer:[{text:"Weekend idea · tap for details"}],detail:"A wide card keeps the portrait on the left and the main information on the right. Sample content only."}
-    : {title:"光影肖像展",subtitle:"展览 · 示例内容",headline:"一场关于人物与光线的视觉记录",imageURL:"https://images.unsplash.com/photo-1585883307935-fe5cd6faea56?w=600&q=80",footer:[{text:"周末灵感 · 点击查看详情"}],detail:"横向卡片左侧展示人物封面，右侧给出标题和简短说明。仅为设计示例。"};
+  var wideExample = english ? {title:"Forest waterfall",subtitle:"Nature · sample",headline:"A waterfall hidden in the forest",imageURL:"https://picsum.photos/id/15/600/900",footer:[{text:"Weekend idea · tap for details"}],detail:"A portrait landscape photo fills the left side; the full description appears when you tap the card. Sample content only."}
+    : {title:"森林瀑布",subtitle:"自然 · 示例内容",headline:"藏在树林里的瀑布与溪流",imageURL:"https://picsum.photos/id/15/600/900",footer:[{text:"周末灵感 · 点击查看详情"}],detail:"横向卡片左侧展示竖幅风景图，右侧给出标题和简短说明。仅为设计示例。"};
   return {
     title:english?"Basic Cards":"基础卡片",
     components:[

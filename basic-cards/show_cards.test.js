@@ -170,6 +170,8 @@ assert.throws(() => registered.show_cards(JSON.stringify({cards: [
   {type: 'unknown', title: '未知', content: '内容'}
 ]})), /卡片类型无效/);
 const dashboard = context.dashboard({config: {}});
+const wideDemo = dashboard.components.find(node => node.id === 'basic-wide-image-demo');
+assert.equal(wideDemo.card.children[0].stack.children[0].image.url, 'https://picsum.photos/id/15/600/900');
 const informationDemo = dashboard.components.find(node => node.id === 'basic-information-demo');
 assert.equal(informationDemo.card.children[2].stack.children[1].stack.children[1].text.text.includes('引用区'), true);
 const imageURL = 'https://example.com/image.jpg';
