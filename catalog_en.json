@@ -1,7 +1,7 @@
 {
   "basic-cards": {
     "name": "Basic Cards",
-    "description": "Show full-width information cards and two-column summary cards for verified findings, explanations, resources, trends, and status."
+    "description": "Show normal, important and urgent reminders, compact summaries, and square or wide image cards."
   },
   "cloudflare": {
     "name": "Cloudflare",

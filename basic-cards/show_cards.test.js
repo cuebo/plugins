@@ -16,7 +16,7 @@ vm.createContext(context);
 vm.runInContext(fs.readFileSync(__dirname + '/scripts/cuebo-ui-demo.js', 'utf8'), context);
 vm.runInContext(fs.readFileSync(__dirname + '/main.js', 'utf8'), context);
 
-assert.deepEqual(Object.keys(registered), ['show_cards', 'show_information']);
+assert.deepEqual(Object.keys(registered), ['show_cards', 'show_reminder']);
 const result = JSON.parse(registered.show_cards(JSON.stringify({cards: [
   {title: '日程', headline: '评审会', facts: [{text: '会议室 301'}]},
   {title: '文件', resource: {title: '需求文档.pdf', url: 'https://example.com/doc'}},
@@ -92,88 +92,73 @@ assert.equal(denseCard.children.some(node => node.id.endsWith('-detail') || node
 assert.equal(denseCard.children.some(node => node.chart), true);
 assert.equal(denseCard.bottomChildren.length, 1);
 assert.equal(denseCard.detailChildren.some(node => node.id.endsWith('-fact-0')), true);
-const informationContent = '第一段引用内容。\n第二段仍然左对齐，并随卡片宽度自动换行。';
-const informationResult = JSON.parse(registered.show_cards(JSON.stringify({cards: [
-  {type: 'information', title: '重要说明', subtitle: '来源 · 已核实', content: informationContent},
-  {title: '状态', headline: '正常'}
+// All three levels have fixed semantic colors/symbols and preserve full text.
+const levels = [
+  ['normal','BLUE','bell.fill'],
+  ['important','ORANGE','exclamationmark.circle.fill'],
+  ['urgent','RED','exclamationmark.triangle.fill']
+];
+for (const [level, color, symbol] of levels) {
+  const content = '这是需要关注的完整内容。\n' + '不应裁切'.repeat(60);
+  const result = JSON.parse(registered.show_reminder(JSON.stringify({title:'关键提醒',content,level})));
+  assert.equal(result.shown,true);
+  assert.equal(result.level,level);
+  assert.equal(result.scheduled,false);
+  assert.equal(shown.components.length,1);
+  const card = shown.components[0].card;
+  assert.equal(card.aspectRatio,undefined);
+  assert.equal(card.height,undefined);
+  const row = card.children[0].stack;
+  assert.equal(row.axis,'PLUGIN_STACK_AXIS_HORIZONTAL');
+  assert.equal(row.children[0].stack.children[0].text.text,'关键提醒');
+  assert.equal(row.children[0].stack.children[1].text.text,content);
+  const icon = row.children[2].icon.appearance;
+  assert.equal(icon.accent,'PLUGIN_ACCENT_'+color);
+  assert.equal(icon.iconSource.systemName,symbol);
+  assert.equal(icon.variant,'PLUGIN_COMPONENT_VARIANT_TILE');
+}
+const mixedResult=JSON.parse(registered.show_cards(JSON.stringify({cards:[
+  {title:'前',headline:'摘要'},
+  {type:'reminder',title:'中',content:'需及时关注',level:'important'},
+  {title:'后',headline:'其他摘要'}
 ]})));
-assert.equal(informationResult.count, 2);
-assert.deepEqual(informationResult.shortenedCards, []);
-assert.equal(shown.components.length, 2);
-const information = shown.components[0].card;
-assert.equal(information.aspectRatio, undefined);
-assert.equal(information.height, undefined);
-assert.equal(information.children[0].text.text, '重要说明');
-assert.equal(information.children[1].text.text, '来源 · 已核实');
-const quoteRow = information.children[2].stack;
-assert.equal(quoteRow.axis, 'PLUGIN_STACK_AXIS_HORIZONTAL');
-assert.equal(quoteRow.children[0].stack.axis, 'PLUGIN_STACK_AXIS_HORIZONTAL');
-assert.equal(quoteRow.children[0].stack.spacing, 0);
-assert.equal(quoteRow.children[0].stack.children.length, 4);
-assert.equal(quoteRow.children[0].stack.children.every(node => Object.keys(node.divider).length === 0), true);
-const quotedContents = quoteRow.children[1].stack;
-assert.equal(quotedContents.spacing, 6);
-assert.equal(quotedContents.children.length, 1);
-assert.equal(quotedContents.children[0].text.text, informationContent);
-assert.equal(quotedContents.children[0].text.fontSize, 12);
-assert.equal(quotedContents.children[0].text.style, 'PLUGIN_TEXT_STYLE_SUBTITLE');
-assert.equal(quotedContents.children[0].text.alignment, 'PLUGIN_TEXT_ALIGNMENT_LEADING');
-assert.equal(shown.components[1].grid.columns, 2);
-assert.equal(shown.components[1].grid.children.length, 1);
-JSON.parse(registered.show_cards(JSON.stringify({cards: [
-  {title: '前', headline: '一'},
-  {type: 'information', title: '中', subtitle: '引用来源', content: '引用内容'},
-  {title: '后', headline: '二'}
-]})));
-assert.equal(shown.components.length, 3);
-assert.equal(shown.components[0].grid.children.length, 1);
-assert.equal(shown.components[1].card.children[0].text.text, '中');
-assert.equal(shown.components[2].grid.children.length, 1);
-assert.throws(() => registered.show_cards(JSON.stringify({cards: [
-  {type: 'information', title: '缺失内容', subtitle: '来源'}
-]})), /引用内容无效/);
-const focusedResult = JSON.parse(registered.show_information(JSON.stringify({
-  title: '研究结论', content: '已核实的关键结论。'
-})));
-assert.equal(focusedResult.shown, true);
-assert.equal(focusedResult.count, 1);
-assert.equal(shown.components.length, 1);
-assert.equal(shown.components[0].card.children.length, 2);
-assert.equal(shown.components[0].card.children[1].stack.children[1].stack.children[0].text.text, '已核实的关键结论。');
-const multiResult = JSON.parse(registered.show_information(JSON.stringify({
-  title: '研究结论', contents: ['第一条信息。', '第二条信息。']
-})));
-assert.equal(multiResult.shown, true);
-assert.equal(multiResult.count, 1);
-const multiContents = shown.components[0].card.children[1].stack.children[1].stack;
-assert.equal(multiContents.spacing, 6);
-assert.deepEqual(multiContents.children.map(node => node.text.text), ['第一条信息。', '第二条信息。']);
-assert.throws(() => registered.show_information(JSON.stringify({
-  title: '缺少内容'
-})), /引用内容无效/);
-assert.throws(() => registered.show_information(JSON.stringify({
-  title: '重复字段', content: '一条', contents: ['另一条']
-})), /只能填写一个/);
-assert.throws(() => registered.show_information(JSON.stringify({
-  title: '空数组', contents: []
-})), /引用内容无效/);
-assert.throws(() => registered.show_information(JSON.stringify({
-  title: '过多条目', contents: Array(9).fill('内容')
-})), /条目数量无效/);
-assert.throws(() => registered.show_information(JSON.stringify({
-  title: '总内容过长', contents: ['字'.repeat(700), '字'.repeat(501)]
-})), /引用内容过长/);
-assert.throws(() => registered.show_cards(JSON.stringify({cards: [
-  {type: 'information', title: '过长', subtitle: '来源', content: '字'.repeat(1201)}
-]})), /引用内容无效/);
-assert.throws(() => registered.show_cards(JSON.stringify({cards: [
-  {type: 'unknown', title: '未知', content: '内容'}
-]})), /卡片类型无效/);
+assert.equal(mixedResult.count,3);
+assert.deepEqual(mixedResult.shortenedCards,[]);
+assert.equal(shown.components.length,3);
+assert.equal(shown.components[0].grid.children.length,1);
+assert.equal(shown.components[1].card.children[0].stack.children[0].stack.children[0].text.text,'中');
+assert.equal(shown.components[2].grid.children.length,1);
+for (const level of ['',undefined,null,1,'warning','__proto__','toString']) {
+  assert.throws(()=>registered.show_reminder(JSON.stringify({title:'提醒',content:'内容',level})),/提醒等级/);
+}
+for (const input of [
+  {title:'',content:'内容',level:'normal'},
+  {title:'标题',content:'',level:'normal'},
+  {title:'字'.repeat(61),content:'内容',level:'normal'},
+  {title:'标题',content:'字'.repeat(501),level:'normal'}
+]) assert.throws(()=>registered.show_reminder(JSON.stringify(input)),/无效/);
+assert.equal(registered.show_information,undefined);
+assert.throws(()=>registered.show_cards(JSON.stringify({cards:[{type:'information',title:'旧信息卡',content:'内容'}]})),/卡片类型无效/);
+assert.throws(()=>registered.show_cards(JSON.stringify({cards:[{type:'unknown',title:'未知',content:'内容'}]})),/卡片类型无效/);
+const preview=context.detail({surface:'detail',route:'reminders'});
+assert.equal(preview.title,'三级提醒卡片');
+assert.equal(preview.components.length,4);
+assert.match(preview.components[0].text.text,/不会创建真实提醒/);
+assert.deepEqual(Array.from(preview.components.slice(1),node=>node.card.children[0].stack.children[2].icon.appearance.accent),['PLUGIN_ACCENT_BLUE','PLUGIN_ACCENT_ORANGE','PLUGIN_ACCENT_RED']);
+context.host.language=()=>'en';
+assert.equal(context.detail({surface:'detail',route:'reminders'}).title,'Three reminder levels');
+assert.equal(context.detail({surface:'detail',route:'catalog'}).components.length>0,true);
+delete context.host.language;
 const dashboard = context.dashboard({config: {}});
 const wideDemo = dashboard.components.find(node => node.id === 'basic-wide-image-demo');
 assert.equal(wideDemo.card.children[0].stack.children[0].image.url, 'https://picsum.photos/id/15/600/900');
-const informationDemo = dashboard.components.find(node => node.id === 'basic-information-demo');
-assert.equal(informationDemo.card.children[2].stack.children[1].stack.children[1].text.text.includes('引用区'), true);
+const reminderLink=dashboard.components.find(node=>node.id==='reminder-demo-link');
+assert.equal(reminderLink.button.onTap.navigate.route,'reminders');
+assert.equal(JSON.stringify(dashboard).includes('basic-information'),false);
+const manifest=JSON.parse(fs.readFileSync(__dirname+'/plugin.json','utf8'));
+assert.deepEqual(manifest.tools.map(tool=>tool.name),Object.keys(registered));
+assert.equal(manifest.tools[1].parameters.level.required,true);
+assert.equal(manifest.localizations.en.toolDescriptions.show_information,undefined);
 const imageURL = 'https://example.com/image.jpg';
 const imageResult = JSON.parse(registered.show_cards(JSON.stringify({cards: [
   {title: '方形图片', subtitle: '示例', image_url: imageURL},

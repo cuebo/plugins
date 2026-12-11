@@ -8,7 +8,7 @@ App 读取根目录的 [`index.json`](index.json) 展示可安装插件。索引
 
 | 目录 | 用途 | 导入地址 |
 | --- | --- | --- |
-| [`basic-cards/`](basic-cards/) | 通用信息卡片；App 随附初始版本，插件商店可更新，内置版本可用于重置 | 插件商店 |
+| [`basic-cards/`](basic-cards/) | 三级提醒、摘要和图片卡片；App 随附初始版本，插件商店可更新，内置版本可用于重置 | 插件商店 |
 | [`cloudflare/`](cloudflare/) | 查看域名、流量、DNS、Workers 与 Pages，管理受控操作 | `https://github.com/cuebo/plugins/tree/main/cloudflare` |
 | [`ga4/`](ga4/) | 查询 GA4 报表、实时数据和配置，确认后管理配置 | `https://github.com/cuebo/plugins/tree/main/ga4` |
 | [`search-console/`](search-console/) | 查询搜索表现、检查收录、管理站点地图 | `https://github.com/cuebo/plugins/tree/main/search-console` |

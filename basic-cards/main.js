@@ -217,26 +217,32 @@ function renderWideImageCard(card, index, summary) {
     appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE",accent:accent},height:156,padding:0,spacing:0}};
 }
 
-// Information cards use the full chat width and let the quoted text wrap to
-// its natural height. The host already renders these reusable Cuebo nodes.
-function renderInformationCard(card, index) {
-  var id = "basic-information-" + index;
+// Reminder severity fixes the symbol and accent, so an urgent message cannot
+// accidentally look like an ordinary note. Cards wrap at their natural height.
+function reminderCard(item) {
+  var levels = {
+    normal:{accent:"blue",icon:"bell.fill"},
+    important:{accent:"orange",icon:"exclamationmark.circle.fill"},
+    urgent:{accent:"red",icon:"exclamationmark.triangle.fill"}
+  };
+  if (["normal","important","urgent"].indexOf(item.level) < 0) throw new Error("提醒等级需为 normal、important 或 urgent");
+  return {title:requiredText(item.title,"提醒标题",60),content:requiredText(item.content,"提醒内容",500),
+    level:item.level,accent:levels[item.level].accent,icon:levels[item.level].icon};
+}
+
+function renderReminderCard(card, index) {
+  var id = "basic-reminder-" + index;
   var accent = "PLUGIN_ACCENT_" + card.accent.toUpperCase();
-  var contents = card.contents || [card.content];
-  var children = [
-    {id:id+"-title",text:{text:card.title,fontSize:17,weight:"PLUGIN_FONT_WEIGHT_SEMIBOLD"}}
-  ];
-  if (card.subtitle) children.push({id:id+"-subtitle",text:{text:card.subtitle,fontSize:13,style:"PLUGIN_TEXT_STYLE_SUBTITLE"}});
-  // A single system Divider is a hairline. Four adjacent dividers form a
-  // clearer blockquote rule and keep the line as tall as the wrapped text.
-  var rule = [0,1,2,3].map(function(i) { return {id:id+"-quote-rule-"+i,divider:{}}; });
-  children.push({id:id+"-quote",stack:{axis:"PLUGIN_STACK_AXIS_HORIZONTAL",spacing:10,children:[
-    {id:id+"-quote-rule",stack:{axis:"PLUGIN_STACK_AXIS_HORIZONTAL",spacing:0,children:rule}},
-    {id:id+"-contents",stack:{spacing:6,children:contents.map(function(value,i) {
-      return {id:id+"-content-"+i,text:{text:value,fontSize:12,weight:"PLUGIN_FONT_WEIGHT_REGULAR",style:"PLUGIN_TEXT_STYLE_SUBTITLE",alignment:"PLUGIN_TEXT_ALIGNMENT_LEADING"}};
-    })}}
-    ]}});
-  return {id:id,card:{children:children,appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE",accent:accent},padding:14,spacing:8}};
+  return {id:id,card:{padding:18,spacing:0,appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE"},children:[
+    {id:id+"-row",stack:{axis:"PLUGIN_STACK_AXIS_HORIZONTAL",spacing:16,children:[
+      {id:id+"-copy",stack:{spacing:6,children:[
+        {id:id+"-title",text:{text:card.title,fontSize:18,weight:"PLUGIN_FONT_WEIGHT_SEMIBOLD"}},
+        {id:id+"-content",text:{text:card.content,fontSize:14,style:"PLUGIN_TEXT_STYLE_SUBTITLE"}}
+      ]}},
+      {id:id+"-space",spacer:{length:0}},
+      {id:id+"-icon",icon:{appearance:{accent:accent,iconSource:{systemName:card.icon},variant:"PLUGIN_COMPONENT_VARIANT_TILE"}}}
+    ]}}
+  ]}};
 }
 
 function showCards(raw) {
@@ -251,19 +257,10 @@ function showCards(raw) {
   }
   input.cards.forEach(function(item, index) {
     if (!item || typeof item !== "object") throw new Error("卡片无效");
-    if (item.type === "information") {
-      var contents = optionalItems(item.contents,8);
-      if (item.content != null && contents.length) throw new Error("content 和 contents 只能填写一个");
-      contents = contents.length ? contents.map(function(value) { return requiredText(value,"引用条目",1200); }) :
-        [requiredText(item.content,"引用内容",1200)];
-      if (contents.reduce(function(total,value) { return total + value.length; },0) > 1200) throw new Error("引用内容过长");
-      var info = {title:requiredText(item.title,"卡片标题",60),
-        subtitle:optionalText(item.subtitle,"卡片副标题",120),
-        contents:contents,
-        accent:optionalText(item.accent,"强调色",10) || "blue"};
-      if (["blue","green","orange","purple","teal","red"].indexOf(info.accent) < 0) throw new Error("强调色无效");
+    if (item.type === "reminder") {
+      var reminder = reminderCard(item);
       flushCompactCards();
-      components.push(renderInformationCard(info,index));
+      components.push(renderReminderCard(reminder,index));
       return;
     }
     if (item.type != null && item.type !== "compact") throw new Error("卡片类型无效");
@@ -315,21 +312,46 @@ function showCards(raw) {
   });
   flushCompactCards();
   var id = "basic" + Date.now().toString(36) + Math.floor(Math.random() * 1000000000).toString(36);
-  var response = JSON.parse(host.ui("show", JSON.stringify({id:id,title:basicCardEnglish()?"Information Cards":"信息卡片",components:components})));
+  var response = JSON.parse(host.ui("show", JSON.stringify({id:id,title:basicCardEnglish()?"Cards":"卡片",components:components})));
   return JSON.stringify({shown:response.ok === true,count:input.cards.length,shortenedCards:shortenedCards});
 }
 
 registerTool("show_cards", showCards);
 
-// A focused tool makes the information layout easy to discover without
-// requiring the model to navigate the general card schema and its type field.
-registerTool("show_information", function(raw) {
+registerTool("show_reminder", function(raw) {
   var input = JSON.parse(raw || "{}");
-  return showCards(JSON.stringify({cards:[{
-    type:"information",title:input.title,subtitle:input.subtitle,
-    content:input.content,contents:input.contents,accent:input.accent
-  }]}));
+  var result = JSON.parse(showCards(JSON.stringify({cards:[{
+    type:"reminder",title:input.title,content:input.content,level:input.level
+  }]})));
+  result.level = input.level;
+  result.scheduled = false;
+  return JSON.stringify(result);
 });
+
+function reminderExamples() {
+  return basicCardEnglish() ? [
+    {level:"normal",title:"Organize this week's notes",content:"Review and file your notes when you have time."},
+    {level:"important",title:"Confirm tomorrow's plans",content:"Confirm today and leave enough time to prepare."},
+    {level:"urgent",title:"Review this item now",content:"Urgent example: please review it as a priority."}
+  ] : [
+    {level:"normal",title:"整理本周笔记",content:"有空时归档零散记录。"},
+    {level:"important",title:"确认明日安排",content:"建议今天完成确认，预留准备时间。"},
+    {level:"urgent",title:"立即处理待办",content:"紧急提醒示例，请优先查看。"}
+  ];
+}
+
+function reminderPreview() {
+  var english = basicCardEnglish();
+  return {title:english?"Three reminder levels":"三级提醒卡片",components:[
+    {id:"reminder-demo-note",text:{text:english?"Design samples only. No reminders will be scheduled.":"以下仅为设计示例，不会创建真实提醒",style:"PLUGIN_TEXT_STYLE_CAPTION"}}
+  ].concat(reminderExamples().map(function(item,index) { return renderReminderCard(reminderCard(item),"demo-"+index); }))};
+}
+
+var basicCardsOriginalDetail = globalThis.detail;
+globalThis.detail = function(ctx) {
+  if (ctx.route === "reminders") return reminderPreview();
+  return basicCardsOriginalDetail(ctx);
+};
 
 // These are data examples, not new component types. The plugin homepage renders
 // them through the same reusable card composition used for conversation cards.
@@ -390,9 +412,8 @@ function dashboard(ctx) {
       {id:"image-demo-label",text:{text:english?"Image cards":"图片卡片",style:"PLUGIN_TEXT_STYLE_TITLE"}},
       {id:"image-demo-grid",grid:{columns:2,spacing:10,children:imageExamples.map(function(card,index) { return renderCard(card,"image-"+index); })}},
       basicCardExamplesGrid("demo-grid",""),
-      renderInformationCard(english?
-        {title:"Information",subtitle:"Example · verified content",contents:["A concise conclusion or excerpt can be displayed here.","Separate points have a little space between them within the quote block."],accent:"blue"}:
-        {title:"信息展示",subtitle:"示例 · 已核实内容",contents:["这里可以展示一段结论或原文摘录。","多条信息会在同一个引用区内分开显示，并留一点间距。"],accent:"blue"},"demo"),
+      {id:"reminder-demo-link",button:{title:english?"Reminder cards":"提醒卡片",appearance:{accent:"PLUGIN_ACCENT_BLUE"},
+        onTap:{navigate:{surface:"detail",route:"reminders"}}}},
       {id:"catalog-link",button:{title:english?"View component catalog":"查看组件目录",appearance:{accent:"PLUGIN_ACCENT_BLUE"},
         onTap:{navigate:{surface:"detail",route:"catalog"}}}}
     ]
