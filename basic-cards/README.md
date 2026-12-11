@@ -1,29 +1,25 @@
 # 基础卡片
 
-插件提供两种半屏宽圆角方形卡片和一个独立图片工具。图片工具保留原有方形图卡、横向左图右文卡两种样式。所有实际内容由调用参数提供；预览页里的示例数据不会用于工具输出。
+`show_cards` 每次并排展示两张半屏宽圆角正方形卡片，可按需要混排趋势图、信息和方形图片。只使用已核实内容，不为凑两张编造数据；只有一张有价值时使用正文。
 
-| 工具 | 用途 | 必填参数 |
-| --- | --- | --- |
-| `show_chart_card` | 趋势图卡；支持折线、柱状、面积图 | `title`、`icon`、`content`、`chart_type`、`points` |
-| `show_info_card` | 状态或摘要信息卡 | `title`、`icon`、`content` |
-| `show_image` | 展示原有方形或横向图片卡 | `image_url`、`title`、`height`；横向布局还需 `width` |
-
-两种卡片还可传 `subtitle`、`accent`。信息卡可传 `detail` 和最多两项 `footer`，每项可指定 SF Symbols 图标。趋势图接受 2–24 个按顺序排列的 `{label,value}` 数据点，`chart_type` 为 `line`、`bar` 或 `area`。图片高度为 24–200 点的整数；横向卡的左侧图片宽度也在此范围内。方形图卡宽度随半屏卡片自动适配。
+`show_image` 保留原有图片样式：传两张方形图片时并排展示；传一张 `layout: "wide"` 的图片时整行左图右文。图片高度由参数指定，横向卡的左侧图片宽度也由参数指定，范围均为 24–200 点。
 
 ```json
-{"title":"本周数据","icon":"chart.bar","content":"26,480","subtitle":"较上周 +12.6%","chart_type":"area","accent":"green","points":[{"label":"周一","value":12},{"label":"周二","value":18}]}
+{"cards":[
+  {"type":"chart","title":"本周数据","icon":"chart.bar","content":"26,480","subtitle":"较上周 +12.6%","chart_type":"area","accent":"green","points":[{"label":"周一","value":12},{"label":"周二","value":18}]},
+  {"type":"info","title":"环境概览","icon":"cloud.sun","content":"12°C","subtitle":"北京市","detail":"多云 · 体感 10°C","footer":[{"icon":"wind","text":"东北风 3 级"},{"icon":"humidity","text":"湿度 45%"}]}
+]}
 ```
 
 ```json
-{"title":"环境概览","icon":"cloud.sun","content":"12°C","subtitle":"北京市","detail":"多云 · 体感 10°C","footer":[{"icon":"wind","text":"东北风 3 级"},{"icon":"humidity","text":"湿度 45%"}]}
-```
-
-```json
-{"image_url":"https://example.com/photo.jpg","layout":"square","height":118,"title":"风景"}
+{"images":[
+  {"image_url":"https://example.com/photo-1.jpg","height":118,"title":"风景一"},
+  {"image_url":"https://example.com/photo-2.jpg","height":118,"title":"风景二"}
+]}
 ```
 
 ```json
 {"image_url":"https://example.com/photo.jpg","layout":"wide","width":136,"height":156,"title":"森林瀑布","content":"树林里的瀑布与溪流"}
 ```
 
-图标、标题、文字、图表类型、数据点和图片尺寸都由工具参数决定。插件仍使用通用 `cuebo-v1` 组件，最低 App 构建为 463。
+趋势图支持 `line`、`bar`、`area`，数据点为 2–24 个按顺序排列的 `{label,value}`。两种方卡保持 1:1 比例；图片的方形和横向布局仍使用原有 `cuebo-v1` 组件。

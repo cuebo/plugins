@@ -1,22 +1,21 @@
 {
   "id": "basic-cards",
   "name": "基础卡片",
-  "description": "半屏方形趋势图卡、信息卡，以及方形和横向图片卡。",
+  "description": "成对展示半屏方形趋势图、信息或图片卡；保留横向图片卡。",
   "localizations": {
     "en": {
       "name": "Basic Cards",
-      "description": "Half-width square chart and information cards, plus square and wide image cards.",
-      "pe": "Use show_chart_card only with real ordered numeric data; show_info_card for a compact status or summary. Both render as half-width rounded square cards. Use show_image with a real public HTTPS URL and layout square or wide; these preserve the existing image-card compositions. Pass image height for both layouts and width for wide. Set icons, titles, content, chart type and points from verified input. Respect text-only requests. shown:true confirms display.",
+      "description": "Show two half-width chart, information, or image cards in a row; preserve wide image cards.",
+      "pe": "Use show_cards with exactly two verified chart, info, or square image cards in one row; types may be mixed. Never invent a second card to fill the row; use prose if only one is useful. Use show_image for two square images or one full-width wide image, preserving existing image layouts. Pass real data, SF Symbols, public HTTPS image URLs and dimensions. Respect text-only requests; shown:true confirms display.",
       "toolDescriptions": {
-        "show_chart_card": "Show one square metric card. Pass an SF Symbol, title, main content, chart type (line/bar/area), and real ordered points.",
-        "show_info_card": "Show one square information card. Pass an SF Symbol, title, main content, and optional subtitle, detail, and footer items.",
-        "show_image": "Show the existing square or wide image card. Pass a public HTTPS URL, title, image height, and width for wide layout."
+        "show_cards": "Show exactly two half-width square cards side by side. Each may be chart, info, or square image; mixed pairs are supported.",
+        "show_image": "Show two square image cards side by side using images, or one wide image card using layout:wide and top-level fields."
       }
     }
   },
   "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/cuebo.png",
-  "pe": "趋势图卡和信息卡保持半屏宽度的圆角正方形布局，图标、标题、内容和图表均由参数传入。show_image 保留原方形图片卡与横向左图右文卡两种样式；传入公开 HTTPS 图片、标题和图片高度，横向卡另传图片宽度。不要编造数据，尊重纯文字要求。返回 shown:true 才表示展示成功。",
-  "version": "1.16.1",
+  "pe": "show_cards 每次必须传 2 张已核实的 chart、info 或方形 image 卡，按传入顺序在同一行展示；不同类型可混排。不能为了凑满两张编造内容，只有单张有价值时改用正文。show_image 只用于两张方形图片或一张横向图片卡，保持原有图片样式；尺寸由参数传入。尊重纯文字要求，shown:true 才表示展示成功。",
+  "version": "1.16.2",
   "minAppVersion": "1.3",
   "minAppBuild": 463,
   "ui": true,
@@ -26,150 +25,193 @@
   },
   "tools": [
     {
-      "name": "show_chart_card",
-      "description": "展示半屏宽圆角正方形趋势图卡，标题、图标、内容、图表类型与数据点由参数传入。",
+      "name": "show_cards",
+      "description": "一次展示两张半屏宽圆角正方形卡，可混排趋势图、信息和方形图片；勿编造第二张卡。",
       "parameters": {
-        "title": {
-          "type": "string",
-          "description": "卡片标题，最多 40 字",
-          "required": true
-        },
-        "icon": {
-          "type": "string",
-          "description": "有效 SF Symbols 名称，例如 chart.bar",
-          "required": true
-        },
-        "content": {
-          "type": "string",
-          "description": "卡片主数值或主要文字，例如 26,480；最多 60 字",
-          "required": true
-        },
-        "subtitle": {
-          "type": "string",
-          "description": "可选的真实比较或时间说明",
-          "required": false
-        },
-        "chart_type": {
-          "type": "string",
-          "description": "line 折线图、bar 柱状图、area 面积图",
-          "required": true,
-          "enum": [
-            "line",
-            "bar",
-            "area"
-          ]
-        },
-        "points": {
+        "cards": {
           "type": "array",
-          "description": "按顺序排列的真实数据点，2–24 个",
+          "description": "恰好两张卡，按传入顺序并排；type 决定条件必填字段",
           "required": true,
           "items": {
             "type": "object",
-            "description": "数据点",
+            "description": "一张方形卡",
             "required": false,
             "properties": {
-              "label": {
+              "type": {
                 "type": "string",
-                "description": "时间或类别标签",
-                "required": true
+                "description": "chart 趋势图卡、info 信息卡、image 方形图片卡",
+                "required": true,
+                "enum": [
+                  "chart",
+                  "info",
+                  "image"
+                ]
               },
-              "value": {
-                "type": "number",
-                "description": "真实数值",
-                "required": true
-              }
-            }
-          }
-        },
-        "accent": {
-          "type": "string",
-          "description": "可选颜色：blue、green、orange、purple、teal、red",
-          "required": false,
-          "enum": [
-            "blue",
-            "green",
-            "orange",
-            "purple",
-            "teal",
-            "red"
-          ]
-        }
-      }
-    },
-    {
-      "name": "show_info_card",
-      "description": "展示半屏宽圆角正方形信息卡，标题、图标、内容与底部信息由参数传入。",
-      "parameters": {
-        "title": {
-          "type": "string",
-          "description": "卡片标题，最多 40 字",
-          "required": true
-        },
-        "icon": {
-          "type": "string",
-          "description": "有效 SF Symbols 名称，例如 cloud.sun",
-          "required": true
-        },
-        "content": {
-          "type": "string",
-          "description": "主数值或状态，例如 12°C；最多 60 字",
-          "required": true
-        },
-        "subtitle": {
-          "type": "string",
-          "description": "可选的地点、对象或时间",
-          "required": false
-        },
-        "detail": {
-          "type": "string",
-          "description": "可选的简短补充信息",
-          "required": false
-        },
-        "footer": {
-          "type": "array",
-          "description": "可选的底部信息，最多 2 项",
-          "required": false,
-          "items": {
-            "type": "object",
-            "description": "一项底部信息",
-            "required": false,
-            "properties": {
-              "text": {
+              "title": {
                 "type": "string",
-                "description": "真实的简短内容",
+                "description": "卡片标题；图卡与图片卡均必填",
                 "required": true
               },
               "icon": {
                 "type": "string",
-                "description": "可选 SF Symbols 名称",
+                "description": "chart/info 必填 SF Symbols 图标",
+                "required": false
+              },
+              "content": {
+                "type": "string",
+                "description": "chart/info 的主内容；image 的详情说明",
+                "required": false
+              },
+              "subtitle": {
+                "type": "string",
+                "description": "可选副标题",
+                "required": false
+              },
+              "detail": {
+                "type": "string",
+                "description": "可选的简短补充信息",
+                "required": false
+              },
+              "accent": {
+                "type": "string",
+                "description": "可选颜色：blue、green、orange、purple、teal、red",
+                "required": false,
+                "enum": [
+                  "blue",
+                  "green",
+                  "orange",
+                  "purple",
+                  "teal",
+                  "red"
+                ]
+              },
+              "chart_type": {
+                "type": "string",
+                "description": "line 折线图、bar 柱状图、area 面积图",
+                "required": false,
+                "enum": [
+                  "line",
+                  "bar",
+                  "area"
+                ]
+              },
+              "points": {
+                "type": "array",
+                "description": "按顺序排列的真实数据点，2–24 个",
+                "required": false,
+                "items": {
+                  "type": "object",
+                  "description": "数据点",
+                  "required": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "description": "时间或类别标签",
+                      "required": true
+                    },
+                    "value": {
+                      "type": "number",
+                      "description": "真实数值",
+                      "required": true
+                    }
+                  }
+                }
+              },
+              "footer": {
+                "type": "array",
+                "description": "可选的底部信息，最多 2 项",
+                "required": false,
+                "items": {
+                  "type": "object",
+                  "description": "一项底部信息",
+                  "required": false,
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "description": "真实的简短内容",
+                      "required": true
+                    },
+                    "icon": {
+                      "type": "string",
+                      "description": "可选 SF Symbols 名称",
+                      "required": false
+                    }
+                  }
+                }
+              },
+              "image_url": {
+                "type": "string",
+                "description": "真实可公开访问的 HTTPS 图片地址",
+                "required": false
+              },
+              "height": {
+                "type": "number",
+                "description": "图片显示高度，24–200 点的整数；方形卡铺满卡片宽度，横向卡图片位于左侧",
                 "required": false
               }
             }
           }
-        },
-        "accent": {
-          "type": "string",
-          "description": "可选颜色：blue、green、orange、purple、teal、red",
-          "required": false,
-          "enum": [
-            "blue",
-            "green",
-            "orange",
-            "purple",
-            "teal",
-            "red"
-          ]
         }
       }
     },
     {
       "name": "show_image",
-      "description": "展示原有方形或横向图片卡；图片 URL、布局和显示尺寸由参数传入。",
+      "description": "展示两张并排方形图片，或一张原样式横向左图右文图片卡；图片尺寸由参数传入。",
       "parameters": {
+        "images": {
+          "type": "array",
+          "description": "方形双图时传入恰好两张图片；每张需 image_url、title、height，可选 subtitle/content",
+          "required": false,
+          "items": {
+            "type": "object",
+            "description": "一张方形图片卡",
+            "required": false,
+            "properties": {
+              "image_url": {
+                "type": "string",
+                "description": "真实可公开访问的 HTTPS 图片地址",
+                "required": false
+              },
+              "title": {
+                "type": "string",
+                "description": "可选的图片标题",
+                "required": true
+              },
+              "height": {
+                "type": "number",
+                "description": "图片显示高度，24–200 点的整数；方形卡铺满卡片宽度，横向卡图片位于左侧",
+                "required": false
+              },
+              "subtitle": {
+                "type": "string",
+                "description": "可选副标题",
+                "required": false
+              },
+              "content": {
+                "type": "string",
+                "description": "横向卡表面的说明；方形卡点击后显示的详情",
+                "required": false
+              }
+            }
+          }
+        },
+        "layout": {
+          "type": "string",
+          "description": "单张横向图片卡时填 wide",
+          "required": false,
+          "enum": [
+            "wide"
+          ]
+        },
         "image_url": {
           "type": "string",
-          "description": "真实可公开访问的 HTTPS 图片地址",
-          "required": true
+          "description": "横向卡的真实公开 HTTPS 图片地址",
+          "required": false
+        },
+        "title": {
+          "type": "string",
+          "description": "横向卡标题",
+          "required": false
         },
         "width": {
           "type": "number",
@@ -178,31 +220,17 @@
         },
         "height": {
           "type": "number",
-          "description": "图片显示高度，24–200 点的整数；方形卡铺满卡片宽度，横向卡图片位于左侧",
-          "required": true
-        },
-        "title": {
-          "type": "string",
-          "description": "可选的图片标题",
-          "required": true
-        },
-        "content": {
-          "type": "string",
-          "description": "横向卡表面的说明；方形卡点击后显示的详情",
+          "description": "横向卡图片高度，24–200 点",
           "required": false
-        },
-        "layout": {
-          "type": "string",
-          "description": "square 半屏方形图片卡（默认）；wide 整行左图右文卡",
-          "required": false,
-          "enum": [
-            "square",
-            "wide"
-          ]
         },
         "subtitle": {
           "type": "string",
           "description": "可选副标题",
+          "required": false
+        },
+        "content": {
+          "type": "string",
+          "description": "横向卡表面的说明；方形卡点击后显示的详情",
           "required": false
         }
       }

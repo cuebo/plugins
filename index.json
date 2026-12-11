@@ -4,17 +4,17 @@
     {
       "id": "basic-cards",
       "name": "基础卡片",
-      "description": "半屏方形趋势图卡、信息卡，以及方形和横向图片卡。",
+      "description": "成对展示半屏方形趋势图、信息或图片卡；保留横向图片卡。",
       "localizations": {
         "en": {
           "name": "Basic Cards",
-          "description": "Half-width square chart and information cards, plus square and wide image cards."
+          "description": "Show two half-width chart, information, or image cards in a row; preserve wide image cards."
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/cuebo.png",
-      "version": "1.16.1",
+      "version": "1.16.2",
       "path": "basic-cards",
-      "toolCount": 3,
+      "toolCount": 2,
       "networkHosts": [],
       "minAppVersion": "1.3",
       "minAppBuild": 463

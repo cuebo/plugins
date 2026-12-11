@@ -1,7 +1,7 @@
 {
   "basic-cards": {
     "name": "Basic Cards",
-    "description": "Half-width square chart and information cards, plus square and wide image cards."
+    "description": "Show two half-width chart, information, or image cards in a row; preserve wide image cards."
   },
   "cloudflare": {
     "name": "Cloudflare",
