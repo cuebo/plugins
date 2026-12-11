@@ -4,17 +4,17 @@
     {
       "id": "basic-cards",
       "name": "基础卡片",
-      "description": "展示普通、重要、紧急三级提醒，以及双列摘要、方形和横向图片卡片。",
+      "description": "参数化趋势图卡、信息卡和图片展示。",
       "localizations": {
         "en": {
           "name": "Basic Cards",
-          "description": "Show normal, important and urgent reminders, compact summaries, and square or wide image cards."
+          "description": "Parameterized chart cards, information cards, and images."
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/cuebo.png",
-      "version": "1.15.3",
+      "version": "1.16.0",
       "path": "basic-cards",
-      "toolCount": 2,
+      "toolCount": 3,
       "networkHosts": [],
       "minAppVersion": "1.3",
       "minAppBuild": 463

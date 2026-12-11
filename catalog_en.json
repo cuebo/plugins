@@ -1,7 +1,7 @@
 {
   "basic-cards": {
     "name": "Basic Cards",
-    "description": "Show normal, important and urgent reminders, compact summaries, and square or wide image cards."
+    "description": "Parameterized chart cards, information cards, and images."
   },
   "cloudflare": {
     "name": "Cloudflare",

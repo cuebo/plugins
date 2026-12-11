@@ -1,273 +1,195 @@
 {
   "id": "basic-cards",
   "name": "基础卡片",
-  "description": "展示普通、重要、紧急三级提醒，以及双列摘要、方形和横向图片卡片。",
+  "description": "参数化趋势图卡、信息卡和图片展示。",
   "localizations": {
     "en": {
       "name": "Basic Cards",
-      "description": "Show normal, important and urgent reminders, compact summaries, and square or wide image cards.",
-      "pe": "Use plugin_basic_cards_show_reminder for verified information that needs special attention, unless the user requested text only. Require title, content and level: normal for ordinary notes, important for timely attention, urgent only for genuinely immediate matters. Never invent urgency. Reminder cards display information only: they do not schedule tasks or system notifications. For scheduled reminders use the scheduling capability. show_cards can mix type:reminder with structured summaries and image cards. Choose the number of cards from actual verified content, up to six; never pad the count. A text-only square card needs title, a valid SF Symbol icon, a specific headline, and either two distinct facts plus a footer item or detail plus two footer items. Resource, chart and step cards need title, icon, headline and their structured content. Image cards need title and a real public HTTPS image URL. If there is not enough information for a square card, use plain text. Do not invent details to fill fields. Avoid cards for casual conversation, trivial facts, long tutorials or code. shown:true confirms display; do not repeat card content in the reply.",
+      "description": "Parameterized chart cards, information cards, and images.",
+      "pe": "Use show_chart_card only with real ordered numeric data. Use show_info_card for a compact status or summary. Use show_image only with a real public HTTPS image URL and explicit dimensions. Set title, SF Symbol icon, content, colors, chart kind, chart points, and image dimensions from verified input; do not invent data. Respect text-only requests. A shown:true result confirms display. Do not repeat the card verbatim in the reply.",
       "toolDescriptions": {
-        "show_cards": "Choose as many verified cards as useful, up to six; never pad the count. Text square cards require title, icon, headline, two facts and one footer item (or detail and two footer items). Structured cards require title, icon, headline and resource, points or steps. Image cards require title and image_url. Reminders use type:reminder, title, content and level; cards do not schedule notifications.",
-        "show_reminder": "Display one full-width reminder with title, content and level:normal/important/urgent. Use urgent only for immediate verified matters. Does not schedule reminders or send notifications. Respect text-only requests."
+        "show_chart_card": "Show one square metric card. Pass an SF Symbol, title, main content, chart type (line/bar/area), and real ordered points.",
+        "show_info_card": "Show one square information card. Pass an SF Symbol, title, main content, and optional subtitle, detail, and footer items.",
+        "show_image": "Show one image card from a public HTTPS URL; pass width and height in points."
       }
     }
   },
   "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/cuebo.png",
-  "pe": "用户没有要求纯文字，且有需要特别关注的已核实信息时，调用 plugin_basic_cards_show_reminder 展示提醒卡片。必填 title、content、level；normal 为普通提示，important 为需及时关注的重要事项，urgent 仅用于确需立即处理的紧急事项，不夸大风险或编造紧迫性。提醒卡片仅展示信息，不创建定时任务或系统通知；用户要求定时提醒时应使用定时任务能力。多个提醒可用 plugin_basic_cards_show_cards 的 type:reminder 混排；其他结构化信息仍用 show_cards。按真实已核实内容决定张数，最多 6 张，不凑数。纯文字方卡需 title、有效 SF Symbol icon、具体 headline，以及至少两条不同 facts 和一条 footer，或 detail 和两条 footer。资源、图表、步骤卡需 title、icon、headline 和对应结构化内容；图片卡需 title 和真实公开 HTTPS image_url。信息不足时改用正文，不编造字段。闲聊、单句事实、长教程和代码回答不强行制卡。尊重纯文字要求。工具返回 shown:true 才表示展示成功，展示后不要重复整张卡片内容。shortenedCards 表示摘要省略了细节。",
-  "version": "1.15.3",
+  "pe": "仅在已核实内容适合卡片时使用。show_chart_card 展示真实数值趋势，必填标题、SF Symbols 图标、主内容、图表类型和按顺序排列的数据点；show_info_card 展示状态或摘要，必填标题、图标、主内容，可传副标题、补充说明和底部信息；show_image 展示公开 HTTPS 图片，宽高由参数传入。不要编造数据或为填满卡片补造内容，尊重纯文字要求。返回 shown:true 才表示展示成功，正文无需重复卡片。",
+  "version": "1.16.0",
   "minAppVersion": "1.3",
   "minAppBuild": 463,
   "ui": true,
   "uiProtocol": "cuebo-v1",
   "files": {
-    "main.js": "main.js",
-    "scripts/cuebo-ui-demo.js": "scripts/cuebo-ui-demo.js"
+    "main.js": "main.js"
   },
   "tools": [
     {
-      "name": "show_cards",
-      "description": "按已核实内容决定展示几张卡，最多 6 张，不凑数。支持双列摘要、图片卡和三级提醒混排。卡片不创建定时任务。",
-      "parameters": {
-        "cards": {
-          "type": "array",
-          "description": "按真实内容决定张数，不要凑满；最多 6 张",
-          "required": true,
-          "items": {
-            "type": "object",
-            "description": "默认双列方卡需 title、icon、headline，及两条 facts 加一条 footer（或 detail 加两条 footer）；结构化卡需对应 resource/points/steps。图片卡需 title 和 image_url；type:reminder 需 title、content、level",
-            "required": false,
-            "properties": {
-              "layout": {
-                "type": "string",
-                "description": "可选 square 或 wide；wide 为占满宽度的左图右文卡片，必须提供 image_url",
-                "required": false
-              },
-              "type": {
-                "type": "string",
-                "description": "reminder 为三级提醒卡；省略或 compact 为双列摘要卡",
-                "required": false
-              },
-              "title": {
-                "type": "string",
-                "description": "卡片标题；摘要卡建议不超过 7 个汉字，提醒标题最多 60 字",
-                "required": true
-              },
-              "subtitle": {
-                "type": "string",
-                "description": "仅摘要或图片卡使用：时间、对象或来源，过长会截断",
-                "required": false
-              },
-              "content": {
-                "type": "string",
-                "description": "仅 type:reminder 使用：需关注的已核实内容，最多 500 字",
-                "required": false
-              },
-              "icon": {
-                "type": "string",
-                "description": "非图片双列卡必填有效 SF Symbols 名称，如 calendar、doc.fill、chart.xyaxis.line",
-                "required": false
-              },
-              "accent": {
-                "type": "string",
-                "description": "blue、green、orange、purple、teal、red 之一",
-                "required": false
-              },
-              "image_url": {
-                "type": "string",
-                "description": "真实可公开访问的 HTTPS 图片地址；默认方形图片卡，layout:wide 时为横向图片卡",
-                "required": false
-              },
-              "headline": {
-                "type": "string",
-                "description": "非图片双列卡必填：一句具体的主要信息、数值或状态；完整说明放正文",
-                "required": false
-              },
-              "detail": {
-                "type": "string",
-                "description": "简短补充说明；过长会在卡片中截断",
-                "required": false
-              },
-              "facts": {
-                "type": "array",
-                "description": "地点、更新时刻等事实；卡片最多展示前2条，更多明细放正文",
-                "required": false,
-                "items": {
-                  "type": "object",
-                  "description": "一条事实或辅助信息",
-                  "required": false,
-                  "properties": {
-                    "text": {
-                      "type": "string",
-                      "description": "一条简短真实信息，建议不超过17个汉字",
-                      "required": true
-                    },
-                    "icon": {
-                      "type": "string",
-                      "description": "可选 SF Symbols 名称，如 calendar、doc.fill、chart.xyaxis.line",
-                      "required": false
-                    }
-                  }
-                }
-              },
-              "resource": {
-                "type": "object",
-                "description": "文件、网页或其他资源的摘要",
-                "required": false,
-                "properties": {
-                  "title": {
-                    "type": "string",
-                    "description": "资源名称",
-                    "required": true
-                  },
-                  "subtitle": {
-                    "type": "string",
-                    "description": "资源说明",
-                    "required": false
-                  },
-                  "icon": {
-                    "type": "string",
-                    "description": "可选 SF Symbols 名称，如 calendar、doc.fill、chart.xyaxis.line",
-                    "required": false
-                  },
-                  "url": {
-                    "type": "string",
-                    "description": "可选的真实 HTTP/HTTPS 链接",
-                    "required": false
-                  }
-                }
-              },
-              "points": {
-                "type": "array",
-                "description": "真实且有顺序的趋势数据，至少 2 点，最多 24 点",
-                "required": false,
-                "items": {
-                  "type": "object",
-                  "description": "趋势数据点",
-                  "required": false,
-                  "properties": {
-                    "label": {
-                      "type": "string",
-                      "description": "时间或顺序标签",
-                      "required": true
-                    },
-                    "value": {
-                      "type": "number",
-                      "description": "真实数值",
-                      "required": true
-                    }
-                  }
-                }
-              },
-              "steps": {
-                "type": "array",
-                "description": "有序进度步骤，2 至 6 个",
-                "required": false,
-                "items": {
-                  "type": "object",
-                  "description": "一个进度步骤",
-                  "required": false,
-                  "properties": {
-                    "title": {
-                      "type": "string",
-                      "description": "步骤名称",
-                      "required": true
-                    }
-                  }
-                }
-              },
-              "current_step": {
-                "type": "number",
-                "description": "当前步骤的零起始索引；仅在有 steps 时填写",
-                "required": false
-              },
-              "footer": {
-                "type": "array",
-                "description": "底部简短信息；卡片最多展示前2项，更多明细放正文",
-                "required": false,
-                "items": {
-                  "type": "object",
-                  "description": "一条事实或辅助信息",
-                  "required": false,
-                  "properties": {
-                    "text": {
-                      "type": "string",
-                      "description": "简短底部信息，建议不超过12个汉字",
-                      "required": true
-                    },
-                    "icon": {
-                      "type": "string",
-                      "description": "可选 SF Symbols 名称，如 calendar、doc.fill、chart.xyaxis.line",
-                      "required": false
-                    }
-                  }
-                }
-              },
-              "actions": {
-                "type": "array",
-                "description": "可点击操作，最多 2 项；链接必须真实存在",
-                "required": false,
-                "items": {
-                  "type": "object",
-                  "description": "可点击的真实网页操作",
-                  "required": false,
-                  "properties": {
-                    "title": {
-                      "type": "string",
-                      "description": "操作名称",
-                      "required": true
-                    },
-                    "icon": {
-                      "type": "string",
-                      "description": "可选 SF Symbols 名称，如 calendar、doc.fill、chart.xyaxis.line",
-                      "required": false
-                    },
-                    "url": {
-                      "type": "string",
-                      "description": "真实 HTTP/HTTPS 链接",
-                      "required": true
-                    }
-                  }
-                }
-              },
-              "level": {
-                "type": "string",
-                "description": "type:reminder 时必填：normal 普通提示、important 重要事项、urgent 紧急事项；图标和颜色按等级固定",
-                "required": false,
-                "enum": [
-                  "normal",
-                  "important",
-                  "urgent"
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "name": "show_reminder",
-      "description": "展示一张独占一行的提醒卡片，支持普通、重要、紧急三个等级。只用于需要特别关注的真实信息；不创建定时任务或系统通知。用户要求纯文字时遵从。",
+      "name": "show_chart_card",
+      "description": "展示一张方形趋势图卡。标题、图标、主内容、图表类型与数据点均由参数传入。",
       "parameters": {
         "title": {
           "type": "string",
-          "description": "提醒标题，简短明确，最多 60 字",
+          "description": "卡片标题，最多 40 字",
+          "required": true
+        },
+        "icon": {
+          "type": "string",
+          "description": "有效 SF Symbols 名称，例如 chart.bar",
           "required": true
         },
         "content": {
           "type": "string",
-          "description": "需要用户关注的已核实信息，最多 500 字；不要编造风险或紧迫性",
+          "description": "卡片主数值或主要文字，例如 26,480；最多 60 字",
           "required": true
         },
-        "level": {
+        "subtitle": {
           "type": "string",
-          "description": "normal 普通提示、important 需及时关注、urgent 确需立即处理；对应蓝色铃铛、橙色感叹号和红色警告",
+          "description": "可选的真实比较或时间说明",
+          "required": false
+        },
+        "chart_type": {
+          "type": "string",
+          "description": "line 折线图、bar 柱状图、area 面积图",
           "required": true,
           "enum": [
-            "normal",
-            "important",
-            "urgent"
+            "line",
+            "bar",
+            "area"
           ]
+        },
+        "points": {
+          "type": "array",
+          "description": "按顺序排列的真实数据点，2–24 个",
+          "required": true,
+          "items": {
+            "type": "object",
+            "description": "数据点",
+            "required": false,
+            "properties": {
+              "label": {
+                "type": "string",
+                "description": "时间或类别标签",
+                "required": true
+              },
+              "value": {
+                "type": "number",
+                "description": "真实数值",
+                "required": true
+              }
+            }
+          }
+        },
+        "accent": {
+          "type": "string",
+          "description": "可选颜色：blue、green、orange、purple、teal、red",
+          "required": false,
+          "enum": [
+            "blue",
+            "green",
+            "orange",
+            "purple",
+            "teal",
+            "red"
+          ]
+        }
+      }
+    },
+    {
+      "name": "show_info_card",
+      "description": "展示一张方形信息卡。标题、图标、内容与底部信息由参数传入。",
+      "parameters": {
+        "title": {
+          "type": "string",
+          "description": "卡片标题，最多 40 字",
+          "required": true
+        },
+        "icon": {
+          "type": "string",
+          "description": "有效 SF Symbols 名称，例如 cloud.sun",
+          "required": true
+        },
+        "content": {
+          "type": "string",
+          "description": "主数值或状态，例如 12°C；最多 60 字",
+          "required": true
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "可选的地点、对象或时间",
+          "required": false
+        },
+        "detail": {
+          "type": "string",
+          "description": "可选的简短补充信息",
+          "required": false
+        },
+        "footer": {
+          "type": "array",
+          "description": "可选的底部信息，最多 2 项",
+          "required": false,
+          "items": {
+            "type": "object",
+            "description": "一项底部信息",
+            "required": false,
+            "properties": {
+              "text": {
+                "type": "string",
+                "description": "真实的简短内容",
+                "required": true
+              },
+              "icon": {
+                "type": "string",
+                "description": "可选 SF Symbols 名称",
+                "required": false
+              }
+            }
+          }
+        },
+        "accent": {
+          "type": "string",
+          "description": "可选颜色：blue、green、orange、purple、teal、red",
+          "required": false,
+          "enum": [
+            "blue",
+            "green",
+            "orange",
+            "purple",
+            "teal",
+            "red"
+          ]
+        }
+      }
+    },
+    {
+      "name": "show_image",
+      "description": "展示一张图片卡。图片 URL 和实际显示宽高都由参数传入。",
+      "parameters": {
+        "image_url": {
+          "type": "string",
+          "description": "真实可公开访问的 HTTPS 图片地址",
+          "required": true
+        },
+        "width": {
+          "type": "number",
+          "description": "图片显示宽度，24–200 点的整数",
+          "required": true
+        },
+        "height": {
+          "type": "number",
+          "description": "图片显示高度，24–200 点的整数",
+          "required": true
+        },
+        "title": {
+          "type": "string",
+          "description": "可选的图片标题",
+          "required": false
+        },
+        "content": {
+          "type": "string",
+          "description": "可选的图片说明",
+          "required": false
         }
       }
     }
