@@ -6,16 +6,16 @@
     "en": {
       "name": "Basic Cards",
       "description": "Show normal, important and urgent reminders, compact summaries, and square or wide image cards.",
-      "pe": "Use plugin_basic_cards_show_reminder for verified information that needs special attention, unless the user requested text only. Require title, content and level: normal for ordinary notes, important for timely attention, urgent only for genuinely immediate matters. Never invent urgency. Reminder cards display information only: they do not schedule tasks or system notifications. For scheduled reminders use the scheduling capability. show_cards can mix type:reminder with structured summaries and image cards. Use real public image URLs; layout:wide creates a full-width image-left card. Avoid cards for casual conversation, trivial facts, long tutorials or code. shown:true confirms display; do not repeat card content in the reply.",
+      "pe": "Use plugin_basic_cards_show_reminder for verified information that needs special attention, unless the user requested text only. Require title, content and level: normal for ordinary notes, important for timely attention, urgent only for genuinely immediate matters. Never invent urgency. Reminder cards display information only: they do not schedule tasks or system notifications. For scheduled reminders use the scheduling capability. show_cards can mix type:reminder with structured summaries and image cards. Choose the number of cards from actual verified content, up to six; never pad the count. A text-only square card needs title, a valid SF Symbol icon, a specific headline, and either two distinct facts plus a footer item or detail plus two footer items. Resource, chart and step cards need title, icon, headline and their structured content. Image cards need title and a real public HTTPS image URL. If there is not enough information for a square card, use plain text. Do not invent details to fill fields. Avoid cards for casual conversation, trivial facts, long tutorials or code. shown:true confirms display; do not repeat card content in the reply.",
       "toolDescriptions": {
-        "show_cards": "Show 1 to 6 compact, square image, wide image or reminder cards from verified data. A reminder uses type:reminder, title, content and level:normal/important/urgent. These cards do not schedule notifications.",
+        "show_cards": "Choose as many verified cards as useful, up to six; never pad the count. Text square cards require title, icon, headline, two facts and one footer item (or detail and two footer items). Structured cards require title, icon, headline and resource, points or steps. Image cards require title and image_url. Reminders use type:reminder, title, content and level; cards do not schedule notifications.",
         "show_reminder": "Display one full-width reminder with title, content and level:normal/important/urgent. Use urgent only for immediate verified matters. Does not schedule reminders or send notifications. Respect text-only requests."
       }
     }
   },
   "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/cuebo.png",
-  "pe": "用户没有要求纯文字，且有需要特别关注的已核实信息时，调用 plugin_basic_cards_show_reminder 展示提醒卡片。必填 title、content、level；normal 为普通提示，important 为需及时关注的重要事项，urgent 仅用于确需立即处理的紧急事项，不夸大风险或编造紧迫性。提醒卡片仅展示信息，不创建定时任务或系统通知；用户要求定时提醒时应使用定时任务能力。多个提醒可用 plugin_basic_cards_show_cards 的 type:reminder 混排；日程、资源、指标、趋势、进度、天气和设备状态等结构化信息仍用 show_cards。只有真实公开图片地址才填 image_url；layout:wide 表示整行左图右文。闲聊、单句事实、长教程和代码回答不强行制卡。尊重纯文字要求。工具返回 shown:true 才表示展示成功，展示后不要重复整张卡片内容。shortenedCards 表示摘要省略了细节。",
-  "version": "1.15.1",
+  "pe": "用户没有要求纯文字，且有需要特别关注的已核实信息时，调用 plugin_basic_cards_show_reminder 展示提醒卡片。必填 title、content、level；normal 为普通提示，important 为需及时关注的重要事项，urgent 仅用于确需立即处理的紧急事项，不夸大风险或编造紧迫性。提醒卡片仅展示信息，不创建定时任务或系统通知；用户要求定时提醒时应使用定时任务能力。多个提醒可用 plugin_basic_cards_show_cards 的 type:reminder 混排；其他结构化信息仍用 show_cards。按真实已核实内容决定张数，最多 6 张，不凑数。纯文字方卡需 title、有效 SF Symbol icon、具体 headline，以及至少两条不同 facts 和一条 footer，或 detail 和两条 footer。资源、图表、步骤卡需 title、icon、headline 和对应结构化内容；图片卡需 title 和真实公开 HTTPS image_url。信息不足时改用正文，不编造字段。闲聊、单句事实、长教程和代码回答不强行制卡。尊重纯文字要求。工具返回 shown:true 才表示展示成功，展示后不要重复整张卡片内容。shortenedCards 表示摘要省略了细节。",
+  "version": "1.15.3",
   "minAppVersion": "1.3",
   "minAppBuild": 463,
   "ui": true,
@@ -27,15 +27,15 @@
   "tools": [
     {
       "name": "show_cards",
-      "description": "展示 1 至 6 张已核实的数据卡，支持双列摘要、方形图片、横向图片和 type:reminder 三级提醒混排。卡片仅展示信息，不创建定时任务。",
+      "description": "按已核实内容决定展示几张卡，最多 6 张，不凑数。支持双列摘要、图片卡和三级提醒混排。卡片不创建定时任务。",
       "parameters": {
         "cards": {
           "type": "array",
-          "description": "1 至 6 张卡片",
+          "description": "按真实内容决定张数，不要凑满；最多 6 张",
           "required": true,
           "items": {
             "type": "object",
-            "description": "默认双列摘要；type:reminder 为独占一行的提醒，填写 title、content 和 level。",
+            "description": "默认双列方卡需 title、icon、headline，及两条 facts 加一条 footer（或 detail 加两条 footer）；结构化卡需对应 resource/points/steps。图片卡需 title 和 image_url；type:reminder 需 title、content、level",
             "required": false,
             "properties": {
               "layout": {
@@ -65,7 +65,7 @@
               },
               "icon": {
                 "type": "string",
-                "description": "可选 SF Symbols 名称，如 calendar、doc.fill、chart.xyaxis.line",
+                "description": "非图片双列卡必填有效 SF Symbols 名称，如 calendar、doc.fill、chart.xyaxis.line",
                 "required": false
               },
               "accent": {
@@ -80,7 +80,7 @@
               },
               "headline": {
                 "type": "string",
-                "description": "一句简短的主要信息、数值或状态；完整说明放正文",
+                "description": "非图片双列卡必填：一句具体的主要信息、数值或状态；完整说明放正文",
                 "required": false
               },
               "detail": {

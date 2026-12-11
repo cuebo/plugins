@@ -247,7 +247,7 @@ function renderReminderCard(card, index) {
 
 function showCards(raw) {
   var input = JSON.parse(raw || "{}");
-  if (!Array.isArray(input.cards) || input.cards.length < 1 || input.cards.length > 6) throw new Error("卡片数量需为 1 至 6");
+  if (!Array.isArray(input.cards) || input.cards.length < 1 || input.cards.length > 6) throw new Error("按可核实内容选择卡片数量，最多 6 张");
   var shortenedCards = [];
   var components = [], compactCards = [];
   function flushCompactCards() {
@@ -303,7 +303,15 @@ function showCards(raw) {
       card.steps = steps.map(function(step) { return {title:requiredText(step.title, "步骤名称", 30)}; });
       card.currentStep = item.current_step;
     }
-    if (!card.imageURL && !card.headline && !card.detail && !card.facts.length && !card.resource && !card.points && !card.steps && !card.footer.length) throw new Error("卡片内容不能为空");
+    if (!card.imageURL) {
+      if (!card.icon) throw new Error("双列摘要卡需要 icon；无足够内容可改用正文");
+      if (!card.headline) throw new Error("双列摘要卡需要 headline；无足够内容可改用正文");
+      if (!card.resource && !card.points && !card.steps &&
+          !(card.facts.length >= 2 && card.facts[0].text !== card.facts[1].text && card.footer.length >= 1) &&
+          !(card.detail && card.footer.length >= 2)) {
+        throw new Error("纯文字方卡需要 2 条事实和 1 条底部信息，或补充说明和 2 条底部信息；请只使用已核实内容");
+      }
+    }
     var summary = {shortened:false};
     var rendered = card.layout === "wide" ? renderWideImageCard(card,index,summary) : renderCard(card,index,summary);
     if (summary.shortened) shortenedCards.push(index + 1);
