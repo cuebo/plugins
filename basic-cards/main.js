@@ -36,8 +36,9 @@ function bodyText(id, suffix, value, size, muted) {
   return {id:id+"-"+suffix,text:data};
 }
 
-function show(id, title, component) {
-  var result = JSON.parse(host.ui("show", JSON.stringify({id:id+"-"+Date.now().toString(36),title:title,components:[component]})));
+function show(id, title, component, compact) {
+  var components = compact ? [{id:id+"-grid",grid:{columns:2,spacing:10,children:[component]}}] : [component];
+  var result = JSON.parse(host.ui("show", JSON.stringify({id:id+"-"+Date.now().toString(36),title:title,components:components})));
   return JSON.stringify({shown:result.ok === true});
 }
 
@@ -68,7 +69,7 @@ registerTool("show_chart_card", function(raw) {
       {id:id+"-plot",chart:{kind:"PLUGIN_CHART_KIND_"+input.chart_type.toUpperCase(),height:56,points:input.points,appearance:{accent:color},options:{hideAxes:true}}}
     ],
     appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE",accent:color},aspectRatio:1,padding:10,spacing:9
-  }});
+  }},true);
 });
 
 registerTool("show_info_card", function(raw) {
@@ -98,23 +99,45 @@ registerTool("show_info_card", function(raw) {
     ]}});
   }
   return show(id,input.title,{id:id,card:{children:children,bottomChildren:bottom,
-    appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE",accent:color},aspectRatio:1,padding:10,spacing:9}});
+    appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE",accent:color},aspectRatio:1,padding:10,spacing:9}},true);
 });
 
 registerTool("show_image", function(raw) {
   var input = JSON.parse(raw || "{}");
   var url = text(input.image_url,"图片地址",2048);
   if (!/^https:\/\/[^\s]+$/i.test(url)) throw new Error("图片需要公开的 HTTPS 地址");
-  var width = integer(input.width,"图片宽度");
+  var layout = text(input.layout,"图片布局",12,true) || "square";
+  if (["square","wide"].indexOf(layout) < 0) throw new Error("图片布局仅支持 square、wide");
+  var width = layout === "wide" ? integer(input.width,"图片宽度") : null;
   var height = integer(input.height,"图片高度");
-  var title = text(input.title,"标题",60,true);
+  var title = text(input.title,"标题",60);
+  var subtitle = text(input.subtitle,"副标题",80,true);
   var content = text(input.content,"说明",160,true);
   var id = "basic-image";
-  var children = [{id:id+"-picture",image:{url:url,width:width,height:height}}];
-  if (title) children.push(bodyText(id,"title",title,16,false));
-  if (content) children.push(bodyText(id,"content",content,13,true));
-  return show(id,title || "图片",{id:id,card:{children:children,
-    appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE"},padding:8,spacing:6}});
+  var detail = [{id:id+"-detail-image",image:{url:url,mode:"PLUGIN_IMAGE_MODE_FIT"}}];
+  if (subtitle) detail.push(bodyText(id,"detail-subtitle",subtitle,13,true));
+  if (content) detail.push(bodyText(id,"detail-content",content,14,true));
+  if (layout === "square") {
+    var labels = [bodyText(id,"title",title,14,false)];
+    if (subtitle) labels.push(bodyText(id,"subtitle",subtitle,10,true));
+    return show(id,title,{id:id,card:{children:[
+      {id:id+"-picture",image:{url:url,height:height}},
+      {id:id+"-copy",stack:{spacing:3,padding:10,children:labels}}
+    ],detailTitle:title,detailChildren:detail,expandOnTap:true,
+    appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE"},aspectRatio:1,padding:0,spacing:0}},true);
+  }
+  var copy = [];
+  if (subtitle) copy.push(bodyText(id,"eyebrow",subtitle,10,true));
+  copy.push(bodyText(id,"title",title,17,false));
+  if (content) copy.push(bodyText(id,"summary",content,11,true));
+  copy.push({id:id+"-spacer",spacer:{length:0}});
+  return show(id,title,{id:id,card:{children:[
+    {id:id+"-row",stack:{axis:"PLUGIN_STACK_AXIS_HORIZONTAL",spacing:0,children:[
+      {id:id+"-picture",image:{url:url,width:width,height:height}},
+      {id:id+"-copy",stack:{spacing:4,padding:12,children:copy}}
+    ]}}
+  ],detailTitle:title,detailChildren:detail,expandOnTap:true,
+  appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE"},height:height,padding:0,spacing:0}},false);
 });
 
 function dashboard() {

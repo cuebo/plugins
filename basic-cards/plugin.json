@@ -1,22 +1,22 @@
 {
   "id": "basic-cards",
   "name": "基础卡片",
-  "description": "参数化趋势图卡、信息卡和图片展示。",
+  "description": "半屏方形趋势图卡、信息卡，以及方形和横向图片卡。",
   "localizations": {
     "en": {
       "name": "Basic Cards",
-      "description": "Parameterized chart cards, information cards, and images.",
-      "pe": "Use show_chart_card only with real ordered numeric data. Use show_info_card for a compact status or summary. Use show_image only with a real public HTTPS image URL and explicit dimensions. Set title, SF Symbol icon, content, colors, chart kind, chart points, and image dimensions from verified input; do not invent data. Respect text-only requests. A shown:true result confirms display. Do not repeat the card verbatim in the reply.",
+      "description": "Half-width square chart and information cards, plus square and wide image cards.",
+      "pe": "Use show_chart_card only with real ordered numeric data; show_info_card for a compact status or summary. Both render as half-width rounded square cards. Use show_image with a real public HTTPS URL and layout square or wide; these preserve the existing image-card compositions. Pass image height for both layouts and width for wide. Set icons, titles, content, chart type and points from verified input. Respect text-only requests. shown:true confirms display.",
       "toolDescriptions": {
         "show_chart_card": "Show one square metric card. Pass an SF Symbol, title, main content, chart type (line/bar/area), and real ordered points.",
         "show_info_card": "Show one square information card. Pass an SF Symbol, title, main content, and optional subtitle, detail, and footer items.",
-        "show_image": "Show one image card from a public HTTPS URL; pass width and height in points."
+        "show_image": "Show the existing square or wide image card. Pass a public HTTPS URL, title, image height, and width for wide layout."
       }
     }
   },
   "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/cuebo.png",
-  "pe": "仅在已核实内容适合卡片时使用。show_chart_card 展示真实数值趋势，必填标题、SF Symbols 图标、主内容、图表类型和按顺序排列的数据点；show_info_card 展示状态或摘要，必填标题、图标、主内容，可传副标题、补充说明和底部信息；show_image 展示公开 HTTPS 图片，宽高由参数传入。不要编造数据或为填满卡片补造内容，尊重纯文字要求。返回 shown:true 才表示展示成功，正文无需重复卡片。",
-  "version": "1.16.0",
+  "pe": "趋势图卡和信息卡保持半屏宽度的圆角正方形布局，图标、标题、内容和图表均由参数传入。show_image 保留原方形图片卡与横向左图右文卡两种样式；传入公开 HTTPS 图片、标题和图片高度，横向卡另传图片宽度。不要编造数据，尊重纯文字要求。返回 shown:true 才表示展示成功。",
+  "version": "1.16.1",
   "minAppVersion": "1.3",
   "minAppBuild": 463,
   "ui": true,
@@ -27,7 +27,7 @@
   "tools": [
     {
       "name": "show_chart_card",
-      "description": "展示一张方形趋势图卡。标题、图标、主内容、图表类型与数据点均由参数传入。",
+      "description": "展示半屏宽圆角正方形趋势图卡，标题、图标、内容、图表类型与数据点由参数传入。",
       "parameters": {
         "title": {
           "type": "string",
@@ -98,7 +98,7 @@
     },
     {
       "name": "show_info_card",
-      "description": "展示一张方形信息卡。标题、图标、内容与底部信息由参数传入。",
+      "description": "展示半屏宽圆角正方形信息卡，标题、图标、内容与底部信息由参数传入。",
       "parameters": {
         "title": {
           "type": "string",
@@ -164,7 +164,7 @@
     },
     {
       "name": "show_image",
-      "description": "展示一张图片卡。图片 URL 和实际显示宽高都由参数传入。",
+      "description": "展示原有方形或横向图片卡；图片 URL、布局和显示尺寸由参数传入。",
       "parameters": {
         "image_url": {
           "type": "string",
@@ -173,22 +173,36 @@
         },
         "width": {
           "type": "number",
-          "description": "图片显示宽度，24–200 点的整数",
-          "required": true
+          "description": "横向布局时必填：左侧图片宽度，24–200 点的整数；方形布局宽度随半屏方卡自动适配",
+          "required": false
         },
         "height": {
           "type": "number",
-          "description": "图片显示高度，24–200 点的整数",
+          "description": "图片显示高度，24–200 点的整数；方形卡铺满卡片宽度，横向卡图片位于左侧",
           "required": true
         },
         "title": {
           "type": "string",
           "description": "可选的图片标题",
-          "required": false
+          "required": true
         },
         "content": {
           "type": "string",
-          "description": "可选的图片说明",
+          "description": "横向卡表面的说明；方形卡点击后显示的详情",
+          "required": false
+        },
+        "layout": {
+          "type": "string",
+          "description": "square 半屏方形图片卡（默认）；wide 整行左图右文卡",
+          "required": false,
+          "enum": [
+            "square",
+            "wide"
+          ]
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "可选副标题",
           "required": false
         }
       }

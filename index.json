@@ -4,15 +4,15 @@
     {
       "id": "basic-cards",
       "name": "基础卡片",
-      "description": "参数化趋势图卡、信息卡和图片展示。",
+      "description": "半屏方形趋势图卡、信息卡，以及方形和横向图片卡。",
       "localizations": {
         "en": {
           "name": "Basic Cards",
-          "description": "Parameterized chart cards, information cards, and images."
+          "description": "Half-width square chart and information cards, plus square and wide image cards."
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/cuebo.png",
-      "version": "1.16.0",
+      "version": "1.16.1",
       "path": "basic-cards",
       "toolCount": 3,
       "networkHosts": [],
