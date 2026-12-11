@@ -15,7 +15,7 @@
   },
   "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/cuebo.png",
   "pe": "用户没有要求纯文字，且有需要特别关注的已核实信息时，调用 plugin_basic_cards_show_reminder 展示提醒卡片。必填 title、content、level；normal 为普通提示，important 为需及时关注的重要事项，urgent 仅用于确需立即处理的紧急事项，不夸大风险或编造紧迫性。提醒卡片仅展示信息，不创建定时任务或系统通知；用户要求定时提醒时应使用定时任务能力。多个提醒可用 plugin_basic_cards_show_cards 的 type:reminder 混排；日程、资源、指标、趋势、进度、天气和设备状态等结构化信息仍用 show_cards。只有真实公开图片地址才填 image_url；layout:wide 表示整行左图右文。闲聊、单句事实、长教程和代码回答不强行制卡。尊重纯文字要求。工具返回 shown:true 才表示展示成功，展示后不要重复整张卡片内容。shortenedCards 表示摘要省略了细节。",
-  "version": "1.15.0",
+  "version": "1.15.1",
   "minAppVersion": "1.3",
   "minAppBuild": 463,
   "ui": true,

@@ -412,10 +412,10 @@ function dashboard(ctx) {
       {id:"image-demo-label",text:{text:english?"Image cards":"图片卡片",style:"PLUGIN_TEXT_STYLE_TITLE"}},
       {id:"image-demo-grid",grid:{columns:2,spacing:10,children:imageExamples.map(function(card,index) { return renderCard(card,"image-"+index); })}},
       basicCardExamplesGrid("demo-grid",""),
-      {id:"reminder-demo-link",button:{title:english?"Reminder cards":"提醒卡片",appearance:{accent:"PLUGIN_ACCENT_BLUE"},
-        onTap:{navigate:{surface:"detail",route:"reminders"}}}},
+      {id:"reminder-demo-label",text:{text:english?"Reminder cards":"提醒卡片",style:"PLUGIN_TEXT_STYLE_TITLE"}}
+    ].concat(reminderPreview().components,[
       {id:"catalog-link",button:{title:english?"View component catalog":"查看组件目录",appearance:{accent:"PLUGIN_ACCENT_BLUE"},
         onTap:{navigate:{surface:"detail",route:"catalog"}}}}
-    ]
+    ])
   };
 }
