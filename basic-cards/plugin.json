@@ -6,7 +6,7 @@
     "en": {
       "name": "Basic Cards",
       "description": "Show two half-width chart, information, or image cards in a row; preserve wide image cards.",
-      "pe": "Use show_cards with exactly two verified chart, info, or square image cards in one row; types may be mixed. Never invent a second card to fill the row; use prose if only one is useful. Use show_image for two square images or one full-width wide image, preserving existing image layouts. Pass real data, SF Symbols, public HTTPS image URLs and dimensions. Respect text-only requests; shown:true confirms display.",
+      "pe": "Use show_cards with exactly two verified chart, info, or square image cards in one row; types may be mixed. Never invent a second card to fill the row; use prose if only one is useful. Use show_image for two square images or one full-width wide image, preserving existing image layouts. Pass real data, SF Symbols, public HTTPS image URLs and dimensions. Respect text-only requests; shown:true confirms display. Square image previews are capped at 84 points so the caption remains visible; tap for the full image.",
       "toolDescriptions": {
         "show_cards": "Show exactly two half-width square cards side by side. Each may be chart, info, or square image; mixed pairs are supported.",
         "show_image": "Show two square image cards side by side using images, or one wide image card using layout:wide and top-level fields."
@@ -14,8 +14,8 @@
     }
   },
   "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/cuebo.png",
-  "pe": "show_cards 每次必须传 2 张已核实的 chart、info 或方形 image 卡，按传入顺序在同一行展示；不同类型可混排。不能为了凑满两张编造内容，只有单张有价值时改用正文。show_image 只用于两张方形图片或一张横向图片卡，保持原有图片样式；尺寸由参数传入。尊重纯文字要求，shown:true 才表示展示成功。",
-  "version": "1.16.2",
+  "pe": "show_cards 每次必须传 2 张已核实的 chart、info 或方形 image 卡，按传入顺序在同一行展示；不同类型可混排。不能为了凑满两张编造内容，只有单张有价值时改用正文。show_image 只用于两张方形图片或一张横向图片卡，保持原有图片样式；尺寸由参数传入。尊重纯文字要求，shown:true 才表示展示成功。 方形图片预览最多 84 点高，标题始终留在卡片内；点击可看完整图片。",
+  "version": "1.16.3",
   "minAppVersion": "1.3",
   "minAppBuild": 463,
   "ui": true,
@@ -146,7 +146,7 @@
               },
               "height": {
                 "type": "number",
-                "description": "图片显示高度，24–200 点的整数；方形卡铺满卡片宽度，横向卡图片位于左侧",
+                "description": "方形图片预览高度，24–200 点；卡片表面最多显示 84 点以留出标题，点开看完整图片",
                 "required": false
               }
             }
@@ -179,7 +179,7 @@
               },
               "height": {
                 "type": "number",
-                "description": "图片显示高度，24–200 点的整数；方形卡铺满卡片宽度，横向卡图片位于左侧",
+                "description": "方形图片预览高度，24–200 点；卡片表面最多显示 84 点以留出标题",
                 "required": false
               },
               "subtitle": {
