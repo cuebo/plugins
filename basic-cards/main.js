@@ -210,7 +210,17 @@ function dashboard() {
   return {title:en?"Basic Cards":"基础卡片",components:[
     {id:"preview-note",text:{text:en?"Examples only":"以下仅为示例",style:"PLUGIN_TEXT_STYLE_CAPTION"}},
     {id:"preview-grid",grid:{columns:2,spacing:10,children:[renderChart(chart,"preview-chart"),renderInfo(info,"preview-info")]}},
-    {id:"catalog-link",button:{title:en?"View all components":"查看所有组件",appearance:{accent:"PLUGIN_ACCENT_BLUE"},
-      onTap:{navigate:{surface:"detail",route:"catalog"}}}}
+    {id:"catalog-link",card:{appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE",accent:"PLUGIN_ACCENT_BLUE"},padding:12,
+      onTap:{navigate:{surface:"detail",route:"catalog"}},children:[
+        {id:"catalog-link-row",stack:{axis:"PLUGIN_STACK_AXIS_HORIZONTAL",spacing:10,children:[
+          {id:"catalog-link-icon",icon:{appearance:{accent:"PLUGIN_ACCENT_BLUE",iconSource:{systemName:"square.grid.2x2"},size:"PLUGIN_COMPONENT_SIZE_COMPACT",variant:"PLUGIN_COMPONENT_VARIANT_TILE"}}},
+          {id:"catalog-link-labels",stack:{spacing:3,children:[
+            {id:"catalog-link-title",text:{text:en?"All components":"所有组件",fontSize:15,weight:"PLUGIN_FONT_WEIGHT_BOLD"}},
+            textNode("catalog-link-subtitle",en?"Browse component examples":"浏览可用组件示例",11,true)
+          ]}},
+          {id:"catalog-link-spacer",spacer:{length:0}},
+          {id:"catalog-link-arrow",icon:{appearance:{accent:"PLUGIN_ACCENT_BLUE",iconSource:{systemName:"chevron.right"},size:"PLUGIN_COMPONENT_SIZE_COMPACT"}}}
+        ]}}
+      ]}}
   ]};
 }

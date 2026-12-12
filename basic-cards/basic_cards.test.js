@@ -73,7 +73,8 @@ for (const [name,args] of [
 ]) assert.throws(()=>registered[name](JSON.stringify(args)));
 const preview=context.dashboard();
 assert.equal(preview.components[1].grid.children.length,2);
-assert.equal(preview.components[2].button.onTap.navigate.route,'catalog');
+assert.equal(preview.components[2].card.onTap.navigate.route,'catalog');
+assert.equal(preview.components[2].card.appearance.variant,'PLUGIN_COMPONENT_VARIANT_SURFACE');
 const catalog=context.detail({route:'catalog'});
 assert.equal(catalog.title,'组件目录');
 assert.ok(catalog.components[0].grid.children.length >= 30);
