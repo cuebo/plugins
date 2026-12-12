@@ -37,6 +37,18 @@ assert.equal(grid.children[0].card.children[1].text.fontSize,17);
 assert.equal(grid.children[1].card.children[1].text.fontSize,17);
 assert.equal(grid.children[0].card.children[2].chart.kind,'PLUGIN_CHART_KIND_BAR');
 assert.equal(grid.children[1].card.children[1].text.text,'12°C');
+assert.equal(JSON.parse(registered.show_cards(JSON.stringify({cards:[info]}))).count,1);
+assert.equal(shown.components.length,1);
+assert.ok(shown.components[0].card);
+assert.equal(shown.components[0].card.aspectRatio,undefined);
+assert.equal(JSON.parse(registered.show_cards(JSON.stringify({cards:[chart,info,chart]}))).count,3);
+assert.equal(shown.components.length,2);
+assert.equal(shown.components[0].grid.children.length,2);
+assert.ok(shown.components[1].card);
+assert.equal(shown.components[1].card.aspectRatio,undefined);
+assert.equal(JSON.parse(registered.show_cards(JSON.stringify({cards:Array(8).fill(info)}))).count,8);
+assert.equal(shown.components.length,4);
+assert.equal(new Set(shown.components.map(row=>row.id)).size,4);
 for (const [name,kind] of [['show_line_chart','LINE'],['show_bar_chart','BAR'],['show_area_chart','AREA'],['show_donut_chart','DONUT']]) {
   const pair={cards:[{title:'A',icon:'chart.bar',content:'12',points},{title:'B',icon:'chart.bar',content:'34',points}]};
   assert.equal(JSON.parse(registered[name](JSON.stringify(pair))).count,2);
@@ -84,7 +96,8 @@ assert.equal(wide.children[0].stack.children[0].image.width,200);
 assert.equal(wide.children[0].stack.children[0].image.widthFraction,0.6);
 assert.equal(wide.children[0].stack.children[1].stack.children[0].text.text,'Landscape');
 for (const [name,args] of [
-  ['show_cards',{cards:[chart]}],
+  ['show_cards',{cards:[]}],
+  ['show_cards',{cards:Array(9).fill(info)}],
   ['show_line_chart',{cards:[chart]}],
   ['show_multi_line_chart',{cards:[{title:'Bad',icon:'chart.xyaxis.line',content:'1',series:[{name:'A',points},{name:'A',points}]},{title:'OK',icon:'chart.xyaxis.line',content:'2',series:[{name:'A',points},{name:'B',points}]}]}],
   ['show_segmented_gauge',{cards:[{title:'Bad',icon:'chart.bar',content:'1',segments:[{label:'A',value:-1},{label:'B',value:2}]},{title:'OK',icon:'chart.bar',content:'2',segments:[{label:'A',value:1},{label:'B',value:2}]}]}],
@@ -111,4 +124,4 @@ assert.ok(catalog.components[0].grid.children.length >= 30);
 const sample=context.sheet({route:'component:component-line-chart'});
 assert.equal(sample.title,'组件详情');
 assert.ok(sample.components.length >= 5);
-console.log('paired basic cards passed');
+console.log('variable-count basic cards passed');

@@ -1,14 +1,14 @@
 {
   "id": "basic-cards",
   "name": "基础卡片",
-  "description": "成对展示半屏方形折线图、柱状图、面积图、环形图、多序列折线图、分段仪表图、信息或图片卡。",
+  "description": "按真实信息数量展示 1–8 张图表、信息或图片卡；成对并排，剩余单张占一行。",
   "localizations": {
     "en": {
       "name": "Basic Cards",
-      "description": "Show pairs of half-width line, bar, area, donut, multi-line, segmented gauge, information, or image cards.",
-      "pe": "When real results include two useful related facts, proactively show them as a pair of Basic Cards, even if the user did not ask for cards. Typical cases: temperature and humidity, CPU and memory, two account totals, two task counts, or two comparable trends. Each card must add distinct, verified information; never invent or stretch a second fact just to fill the row. Use show_cards for two information cards or a mix of information, charts, and square images. For two verified charts of the same type, use the matching show_line_chart, show_bar_chart, show_area_chart, show_donut_chart, show_multi_line_chart, or show_segmented_gauge. Use show_image for two square images or one wide image. A single useful fact without a fitting one-card tool belongs in prose. Prefer a source-specific card when available; honor text-only requests. Pass real values, labels, titles, and icons; shown:true confirms display. After a card, add only the conclusion the card cannot convey.",
+      "description": "Show 1–8 chart, information, or image cards; pairs share a row and an unpaired card fills a row.",
+      "pe": "When verified results are easier to scan or compare visually, proactively use show_cards for 1–8 meaningful cards. Let the actual information determine the count: do not stop at two, invent filler, or split one fact into empty cards. Examples include a single important status, temperature and humidity, three key metrics, or several comparable trends. Pairs share a row; an unpaired card fills a row. For more than eight useful cards, call again with the rest. For exactly two same-type charts, the matching chart tool is also available; use show_image for one wide image. Prefer a source-specific card when available. Honor text-only requests and use prose for trivial facts, long explanations, or data that does not suit a card. Pass verified values, labels, titles, and icons; shown:true confirms display. After cards, add only a conclusion or caveat they cannot convey.",
       "toolDescriptions": {
-        "show_cards": "Show exactly two half-width square cards side by side, freely mixing all chart types, information, or square images.",
+        "show_cards": "Show 1–8 verified chart, information, or square image cards in two-column rows; a leftover card fills a row.",
         "show_image": "Show two square image cards or one taller wide image card with the image taking 60% of the card width by default.",
         "show_line_chart": "Show two half-width square line chart cards side by side with supplied titles, icons, content, and data points.",
         "show_bar_chart": "Show two half-width square bar chart cards side by side with supplied titles, icons, content, and data points.",
@@ -20,8 +20,8 @@
     }
   },
   "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/cuebo.png",
-  "pe": "查询结果里有两项相关且各自有价值的真实信息时，主动调用基础卡片展示，用户不必明确要求“卡片”。例如温度与湿度、CPU 与内存、两个账户数值、已完成与待办数量、两组可比较的趋势；每张卡都要提供独立的已核实信息，不为凑数编造或牵强拆分。两张信息卡，或信息、图表、方形图片混排，用 show_cards；两张同类型且有真实数据点的图表，用对应的 show_line_chart、show_bar_chart、show_area_chart、show_donut_chart、show_multi_line_chart、show_segmented_gauge；两张方形图片或一张横向图片用 show_image。只有一项有价值且无合适单卡工具时用正文。数据源有专用卡片时优先用专用卡片；尊重纯文字要求。传入真实数值、标签、标题和图标；shown:true 才表示展示成功。展示后只补充卡片无法表达的结论。",
-  "version": "1.18.3",
+  "pe": "已核实的结果适合直观浏览或比较时，主动用 show_cards 展示 1–8 张有价值的卡片，数量由真实信息决定；不要只停在两张，也不要凑数、把一条事实拆成空卡。例如单个重要状态、温度与湿度、三项关键指标或多组趋势。每两张并排，剩余单张占一行；有超过八张有用卡片时分次调用。恰好两张同类型图表也可用对应的专用图表工具；单张横向图片用 show_image。数据源有专用卡片时优先用它。尊重纯文字要求；琐碎事实、长篇解释或不适合卡片的数据用正文。只传真实数值、标签、标题和图标；shown:true 才表示展示成功。卡片后只补无法从卡片看出的结论或限制。",
+  "version": "1.18.4",
   "minAppVersion": "1.3",
   "minAppBuild": 518,
   "ui": true,
@@ -501,11 +501,11 @@
     },
     {
       "name": "show_cards",
-      "description": "一次展示两张半屏宽圆角正方形卡；不同图表、信息和方形图片可自由混排，不编造第二张卡。",
+      "description": "展示 1–8 张圆角卡片；图表、信息和方形图片可混排，成对并排，剩余单张占一行。",
       "parameters": {
         "cards": {
           "type": "array",
-          "description": "恰好两张卡，允许不同类型混排；type 决定条件必填字段",
+          "description": "1–8 张有价值的卡，允许不同类型混排；type 决定条件必填字段",
           "required": true,
           "items": {
             "type": "object",

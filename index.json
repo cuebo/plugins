@@ -4,7 +4,7 @@
     {
       "id": "basic-cards",
       "name": "基础卡片",
-      "description": "成对展示半屏方形折线图、柱状图、面积图、环形图、多序列折线图、分段仪表图、信息或图片卡。",
+      "description": "按真实信息数量展示 1–8 张图表、信息或图片卡；成对并排，剩余单张占一行。",
       "localizations": {
         "en": {
           "name": "Basic Cards",
@@ -12,7 +12,7 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/cuebo.png",
-      "version": "1.18.3",
+      "version": "1.18.4",
       "path": "basic-cards",
       "toolCount": 8,
       "networkHosts": [],

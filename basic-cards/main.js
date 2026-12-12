@@ -196,8 +196,21 @@ function show(title, components, count) {
   var result = JSON.parse(host.ui("show",JSON.stringify({id:id,title:title,components:components})));
   return JSON.stringify({shown:result.ok === true,count:count});
 }
-function pair(items) {
-  return {id:"basic-pair",grid:{columns:2,spacing:10,children:items}};
+function pair(items, id) {
+  return {id:id || "basic-pair",grid:{columns:2,spacing:10,children:items}};
+}
+function cardRows(cards) {
+  var rows = [];
+  for (var index = 0; index < cards.length; index += 2) {
+    if (index + 1 < cards.length) {
+      rows.push(pair(cards.slice(index,index+2),"basic-pair-"+index));
+    } else {
+      var last = cards[index];
+      delete last.card.aspectRatio;
+      rows.push(last);
+    }
+  }
+  return rows;
 }
 function registerChartTool(name, kind, title) {
   registerTool(name,function(raw) {
@@ -228,7 +241,7 @@ registerStructuredChartTool("show_multi_line_chart","多序列折线图",renderM
 registerStructuredChartTool("show_segmented_gauge","分段仪表图",renderSegmented);
 registerTool("show_cards",function(raw) {
   var input = JSON.parse(raw || "{}");
-  if (!Array.isArray(input.cards) || input.cards.length !== 2) throw new Error("请一次提供两张卡片，不要补造内容凑数");
+  if (!Array.isArray(input.cards) || input.cards.length < 1 || input.cards.length > 8) throw new Error("请提供 1–8 张有价值的卡片，不要补造内容凑数");
   var cards = input.cards.map(function(item,index) {
     if (!item || typeof item !== "object") throw new Error("卡片无效");
     var id = "basic-card-"+index;
@@ -243,7 +256,7 @@ registerTool("show_cards",function(raw) {
     }
     throw new Error("卡片类型仅支持 chart、multi_line_chart、segmented_gauge、info、image");
   });
-  return show("基础卡片",[pair(cards)],2);
+  return show("基础卡片",cardRows(cards),cards.length);
 });
 registerTool("show_image",function(raw) {
   var input = JSON.parse(raw || "{}");
