@@ -19,10 +19,20 @@ function size(value, name) {
   if (!Number.isInteger(value) || value < 24 || value > 200) throw new Error(name + "需为 24–200 点");
   return value;
 }
+function wideHeight(value) {
+  if (value == null) return 220;
+  if (!Number.isInteger(value) || value < 24 || value > 260) throw new Error("横向图片高度需为 24–260 点");
+  return Math.max(220,value);
+}
 function textNode(id, value, fontSize, muted) {
   var data = {text:value,fontSize:fontSize,weight:fontSize >= 20 ? "PLUGIN_FONT_WEIGHT_BOLD" : "PLUGIN_FONT_WEIGHT_REGULAR"};
   if (muted) data.style = "PLUGIN_TEXT_STYLE_SUBTITLE";
   return {id:id,text:data};
+}
+function mainTextNode(id, value) {
+  var node = textNode(id,value,17,false);
+  node.text.weight = "PLUGIN_FONT_WEIGHT_BOLD";
+  return node;
 }
 function header(id, item, accent) {
   var labels = [textNode(id+"-title",item.title,13,false)];
@@ -32,26 +42,40 @@ function header(id, item, accent) {
     {id:id+"-labels",stack:{spacing:3,children:labels}}
   ]}};
 }
-function baseCard(id, item, accent, children, bottom) {
-  return {id:id,card:{children:children,bottomChildren:bottom || [],
+function detailCopy(value) {
+  if (Array.isArray(value)) return value.map(detailCopy);
+  if (value && typeof value === "object") {
+    var copy = {};
+    Object.keys(value).forEach(function(key) { copy[key] = key === "id" ? value[key]+"-detail" : detailCopy(value[key]); });
+    return copy;
+  }
+  return value;
+}
+function baseCard(id, item, accent, children, bottom, detail) {
+  return {id:id,card:{children:children,bottomChildren:bottom || [],detailTitle:item.title,
+    detailChildren:detail || detailCopy(children.concat(bottom || [])),expandOnTap:true,
     appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE",accent:accent},aspectRatio:1,padding:8,spacing:6}};
 }
-function renderChart(raw, id) {
+function renderChart(raw, id, forcedKind) {
   var item = {
     title:requiredText(raw.title,"标题",40),icon:symbol(raw.icon),
     subtitle:optionalText(raw.subtitle,"副标题",60),content:requiredText(raw.content,"主要内容",60)
   };
-  var kind = requiredText(raw.chart_type,"图表类型",10);
-  if (["line","bar","area"].indexOf(kind) < 0) throw new Error("图表类型仅支持 line、bar、area");
-  if (!Array.isArray(raw.points) || raw.points.length < 2 || raw.points.length > 24) throw new Error("趋势数据需要 2–24 个点");
+  var kind = forcedKind || requiredText(raw.chart_type,"图表类型",10);
+  if (["line","bar","area","donut"].indexOf(kind) < 0) throw new Error("图表类型仅支持 line、bar、area、donut");
+  if (!Array.isArray(raw.points) || raw.points.length < 2 || raw.points.length > 24) throw new Error("图表数据需要 2–24 个点");
   var points = raw.points.map(function(point) {
     if (!point || typeof point !== "object" || typeof point.value !== "number" || !isFinite(point.value) || Math.abs(point.value) > 1e12) throw new Error("趋势数值无效");
     return {label:requiredText(point.label,"数据标签",40),value:point.value};
   });
+  if (kind === "donut" && (points.some(function(point) { return point.value < 0; }) || !points.some(function(point) { return point.value > 0; }))) throw new Error("环形图数值需非负且至少一项大于零");
   var accent = color(raw.accent);
   return baseCard(id,item,accent,[
-    header(id,item,accent),textNode(id+"-content",item.content,20,false),
-    {id:id+"-plot",chart:{kind:"PLUGIN_CHART_KIND_"+kind.toUpperCase(),height:48,points:points,appearance:{accent:accent},options:{hideAxes:true}}}
+    header(id,item,accent),mainTextNode(id+"-content",item.content),
+    {id:id+"-plot",chart:{kind:"PLUGIN_CHART_KIND_"+kind.toUpperCase(),height:56,points:points,appearance:{accent:accent},options:{hideAxes:true}}}
+  ],[],[
+    header(id+"-detail",item,accent),textNode(id+"-detail-content",item.content,24,false),
+    {id:id+"-detail-plot",chart:{kind:"PLUGIN_CHART_KIND_"+kind.toUpperCase(),height:180,points:points,appearance:{accent:accent}}}
   ]);
 }
 function renderInfo(raw, id) {
@@ -62,7 +86,7 @@ function renderInfo(raw, id) {
   };
   if (raw.footer != null && (!Array.isArray(raw.footer) || raw.footer.length > 2)) throw new Error("底部信息最多 2 项");
   var accent = color(raw.accent);
-  var children = [header(id,item,accent),textNode(id+"-content",item.content,20,false)];
+  var children = [header(id,item,accent),mainTextNode(id+"-content",item.content)];
   if (item.detail) children.push(textNode(id+"-detail",item.detail,11,true));
   var bottom = [];
   if (raw.footer && raw.footer.length) {
@@ -88,11 +112,14 @@ function validateImage(raw) {
     subtitle:optionalText(raw.subtitle,"副标题",80),
     content:optionalText(raw.content,"说明",160),
     layout:optionalText(raw.layout,"布局",12) || "square",
-    height:size(raw.height,"图片高度")
+    height:raw.layout === "wide" ? wideHeight(raw.height) : size(raw.height,"图片高度")
   };
   if (!/^https:\/\/[^\s]+$/i.test(item.url)) throw new Error("图片需要公开的 HTTPS 地址");
   if (["square","wide"].indexOf(item.layout) < 0) throw new Error("图片布局仅支持 square、wide");
-  if (item.layout === "wide") item.width = size(raw.width,"图片宽度");
+  if (item.layout === "wide") {
+    item.widthFraction = raw.width_fraction == null ? 0.6 : raw.width_fraction;
+    if (typeof item.widthFraction !== "number" || !isFinite(item.widthFraction) || item.widthFraction < 0.5 || item.widthFraction > 0.7) throw new Error("横向图片宽度比例需为 0.5–0.7");
+  }
   return item;
 }
 function renderImage(item, id) {
@@ -103,7 +130,7 @@ function renderImage(item, id) {
     var labels = [textNode(id+"-title",item.title,12,false)];
     if (item.subtitle) labels.push(textNode(id+"-subtitle",item.subtitle,10,true));
     return {id:id,card:{children:[
-      {id:id+"-picture",image:{url:item.url,height:Math.min(item.height,84)}},
+      {id:id+"-picture",image:{url:item.url,height:Math.min(item.height,112)}},
       {id:id+"-copy",stack:{spacing:2,padding:8,children:labels}}
     ],detailTitle:item.title,detailChildren:detail,expandOnTap:true,
     appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE"},aspectRatio:1,padding:0,spacing:0}};
@@ -114,7 +141,7 @@ function renderImage(item, id) {
   if (item.content) copy.push(textNode(id+"-summary",item.content,10,true));
   copy.push({id:id+"-spacer",spacer:{length:0}});
   return {id:id,card:{children:[{id:id+"-row",stack:{axis:"PLUGIN_STACK_AXIS_HORIZONTAL",spacing:0,children:[
-    {id:id+"-picture",image:{url:item.url,width:item.width,height:item.height}},
+    {id:id+"-picture",image:{url:item.url,width:200,widthFraction:item.widthFraction,height:item.height}},
     {id:id+"-copy",stack:{spacing:4,padding:10,children:copy}}
   ]}}],detailTitle:item.title,detailChildren:detail,expandOnTap:true,
   appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE"},height:item.height,padding:0,spacing:0}};
@@ -127,6 +154,21 @@ function show(title, components, count) {
 function pair(items) {
   return {id:"basic-pair",grid:{columns:2,spacing:10,children:items}};
 }
+function registerChartTool(name, kind, title) {
+  registerTool(name,function(raw) {
+    var input = JSON.parse(raw || "{}");
+    if (!Array.isArray(input.cards) || input.cards.length !== 2) throw new Error("请一次提供两张图表卡，不要补造内容凑数");
+    var cards = input.cards.map(function(item,index) {
+      if (!item || typeof item !== "object") throw new Error("图表卡无效");
+      return renderChart(item,"basic-"+kind+"-"+index,kind);
+    });
+    return show(title,[pair(cards)],2);
+  });
+}
+registerChartTool("show_line_chart","line","折线图");
+registerChartTool("show_bar_chart","bar","柱状图");
+registerChartTool("show_area_chart","area","面积图");
+registerChartTool("show_donut_chart","donut","环形图");
 registerTool("show_cards",function(raw) {
   var input = JSON.parse(raw || "{}");
   if (!Array.isArray(input.cards) || input.cards.length !== 2) throw new Error("请一次提供两张卡片，不要补造内容凑数");

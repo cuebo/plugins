@@ -13,7 +13,7 @@ const context = {
 };
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(__dirname+'/main.js','utf8'),context);
-assert.deepEqual(Object.keys(registered),['show_cards','show_image']);
+assert.deepEqual(Object.keys(registered),['show_line_chart','show_bar_chart','show_area_chart','show_donut_chart','show_cards','show_image']);
 const points=[{label:'Mon',value:1},{label:'Tue',value:3}];
 const chart={type:'chart',title:'Sales',icon:'chart.bar',content:'26,480',chart_type:'bar',points,accent:'green'};
 const info={type:'info',title:'Weather',icon:'cloud.sun',content:'12°C',detail:'Cloudy',footer:[{icon:'wind',text:'NE wind'}]};
@@ -27,34 +27,48 @@ assert.equal(grid.columns,2);
 assert.equal(grid.children.length,2);
 assert.equal(grid.children[0].card.aspectRatio,1);
 assert.equal(grid.children[1].card.aspectRatio,1);
+assert.equal(grid.children[0].card.expandOnTap,true);
+assert.equal(grid.children[1].card.expandOnTap,true);
+assert.equal(grid.children[0].card.detailChildren[2].chart.height,180);
 assert.equal(grid.children[0].card.children[0].stack.children[0].icon.appearance.size,'PLUGIN_COMPONENT_SIZE_COMPACT');
 assert.equal(grid.children[0].card.children[0].stack.children[1].stack.children[0].text.fontSize,13);
-assert.equal(grid.children[0].card.children[1].text.fontSize,20);
-assert.equal(grid.children[1].card.children[1].text.fontSize,20);
+assert.equal(grid.children[0].card.children[1].text.fontSize,17);
+assert.equal(grid.children[1].card.children[1].text.fontSize,17);
 assert.equal(grid.children[0].card.children[2].chart.kind,'PLUGIN_CHART_KIND_BAR');
 assert.equal(grid.children[1].card.children[1].text.text,'12°C');
+for (const [name,kind] of [['show_line_chart','LINE'],['show_bar_chart','BAR'],['show_area_chart','AREA'],['show_donut_chart','DONUT']]) {
+  const pair={cards:[{title:'A',icon:'chart.bar',content:'12',points},{title:'B',icon:'chart.bar',content:'34',points}]};
+  assert.equal(JSON.parse(registered[name](JSON.stringify(pair))).count,2);
+  assert.equal(shown.components[0].grid.columns,2);
+  assert.equal(shown.components[0].grid.children[0].card.children[2].chart.kind,'PLUGIN_CHART_KIND_'+kind);
+  assert.equal(shown.components[0].grid.children[0].card.expandOnTap,true);
+}
 registered.show_cards(JSON.stringify({cards:[square,chart]}));
-assert.equal(shown.components[0].grid.children[0].card.children[0].image.height,84);
+assert.equal(shown.components[0].grid.children[0].card.children[0].image.height,112);
 assert.equal(shown.components[0].grid.children[0].card.children[1].stack.children[0].text.text,'Photo');
 assert.equal(shown.components[0].grid.children[1].card.children[2].chart.points[1].value,3);
 registered.show_image(JSON.stringify({images:[square,square]}));
 assert.equal(shown.components[0].grid.children.length,2);
 assert.equal(shown.components[0].grid.children[0].card.padding,0);
-assert.equal(shown.components[0].grid.children[1].card.children[0].image.height,84);
+assert.equal(shown.components[0].grid.children[0].card.expandOnTap,true);
+assert.equal(shown.components[0].grid.children[1].card.children[0].image.height,112);
 registered.show_image(JSON.stringify({images:[{...square,height:200},square]}));
-assert.equal(shown.components[0].grid.children[0].card.children[0].image.height,84);
-registered.show_image(JSON.stringify({image_url:'https://example.com/b.jpg',layout:'wide',width:136,height:156,title:'Landscape'}));
+assert.equal(shown.components[0].grid.children[0].card.children[0].image.height,112);
+registered.show_image(JSON.stringify({image_url:'https://example.com/b.jpg',layout:'wide',height:220,title:'Landscape'}));
 const wide=shown.components[0].card;
-assert.equal(wide.height,156);
-assert.equal(wide.children[0].stack.children[0].image.width,136);
+assert.equal(wide.height,220);
+assert.equal(wide.children[0].stack.children[0].image.width,200);
+assert.equal(wide.children[0].stack.children[0].image.widthFraction,0.6);
 assert.equal(wide.children[0].stack.children[1].stack.children[0].text.text,'Landscape');
 for (const [name,args] of [
   ['show_cards',{cards:[chart]}],
+  ['show_line_chart',{cards:[chart]}],
+  ['show_donut_chart',{cards:[{title:'A',icon:'chart.bar',content:'12',points:[{label:'x',value:-1},{label:'y',value:2}]},{title:'B',icon:'chart.bar',content:'34',points}]}],
   ['show_cards',{cards:[chart,{...chart,chart_type:'pie'}]}],
   ['show_cards',{cards:[info,{type:'info',title:'Empty',icon:'cloud.sun'}]}],
   ['show_image',{images:[square]}],
   ['show_image',{image_url:'https://example.com/a.jpg',height:120,title:'Photo'}],
-  ['show_image',{image_url:'http://example.com/a.jpg',layout:'wide',width:136,height:156,title:'Photo'}]
+  ['show_image',{image_url:'http://example.com/a.jpg',layout:'wide',height:220,title:'Photo'}]
 ]) assert.throws(()=>registered[name](JSON.stringify(args)));
 const preview=context.dashboard();
 assert.equal(preview.components[1].grid.children.length,2);
