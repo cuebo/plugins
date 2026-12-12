@@ -275,9 +275,20 @@ function dashboard() {
       {label:en?"Used":"已用",value:55,accent:"blue"},{label:en?"Cache":"缓存",value:25,accent:"purple"},{label:en?"Free":"可用",value:20,accent:"green"}
     ]},"preview-segmented")
   ];
+  var squareImages = [
+    {image_url:"https://picsum.photos/id/10/800/800",title:en?"Lakeside trail":"湖边步道",subtitle:en?"Square image":"方形图片"},
+    {image_url:"https://picsum.photos/id/42/800/800",title:en?"Coffee shop":"咖啡馆",subtitle:en?"Square image":"方形图片"}
+  ];
+  var wideImage = {image_url:"https://picsum.photos/id/15/800/500",layout:"wide",title:en?"Forest view":"森林风景",
+    subtitle:en?"Wide image":"横向图片",content:en?"Sample image card":"图片卡片示例",height:220,width_fraction:0.6};
   return {title:en?"Basic Cards":"基础卡片",components:[
     {id:"preview-note",text:{text:en?"Examples only":"以下仅为示例",style:"PLUGIN_TEXT_STYLE_CAPTION"}},
     {id:"preview-grid",grid:{columns:2,spacing:10,children:charts}},
+    {id:"preview-image-note",text:{text:en?"Image card sizes":"两种尺寸的图片卡片",style:"PLUGIN_TEXT_STYLE_TITLE"}},
+    {id:"preview-image-grid",grid:{columns:2,spacing:10,children:squareImages.map(function(item,index) {
+      return renderImage(validateImage(item),"preview-square-image-"+index);
+    })}},
+    renderImage(validateImage(wideImage),"preview-wide-image"),
     {id:"catalog-link",card:{appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE",accent:"PLUGIN_ACCENT_BLUE"},padding:12,
       onTap:{navigate:{surface:"detail",route:"catalog"}},children:[
         {id:"catalog-link-row",stack:{axis:"PLUGIN_STACK_AXIS_HORIZONTAL",spacing:10,children:[
