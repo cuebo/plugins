@@ -209,6 +209,8 @@ function dashboard() {
     {title:"环境概览",subtitle:"北京市",icon:"cloud.sun",content:"12°C",detail:"多云 · 体感 10°C",accent:"blue",footer:[{icon:"wind",text:"东北风 3 级"},{icon:"humidity",text:"湿度 45%"}]};
   return {title:en?"Basic Cards":"基础卡片",components:[
     {id:"preview-note",text:{text:en?"Examples only":"以下仅为示例",style:"PLUGIN_TEXT_STYLE_CAPTION"}},
-    {id:"preview-grid",grid:{columns:2,spacing:10,children:[renderChart(chart,"preview-chart"),renderInfo(info,"preview-info")]}}
+    {id:"preview-grid",grid:{columns:2,spacing:10,children:[renderChart(chart,"preview-chart"),renderInfo(info,"preview-info")]}},
+    {id:"catalog-link",button:{title:en?"View all components":"查看所有组件",appearance:{accent:"PLUGIN_ACCENT_BLUE"},
+      onTap:{navigate:{surface:"detail",route:"catalog"}}}}
   ]};
 }

@@ -12,6 +12,7 @@ const context = {
   } }
 };
 vm.createContext(context);
+vm.runInContext(fs.readFileSync(__dirname+'/scripts/cuebo-ui-demo.js','utf8'),context);
 vm.runInContext(fs.readFileSync(__dirname+'/main.js','utf8'),context);
 assert.deepEqual(Object.keys(registered),['show_line_chart','show_bar_chart','show_area_chart','show_donut_chart','show_cards','show_image']);
 const points=[{label:'Mon',value:1},{label:'Tue',value:3}];
@@ -72,4 +73,11 @@ for (const [name,args] of [
 ]) assert.throws(()=>registered[name](JSON.stringify(args)));
 const preview=context.dashboard();
 assert.equal(preview.components[1].grid.children.length,2);
+assert.equal(preview.components[2].button.onTap.navigate.route,'catalog');
+const catalog=context.detail({route:'catalog'});
+assert.equal(catalog.title,'组件目录');
+assert.ok(catalog.components[0].grid.children.length >= 30);
+const sample=context.sheet({route:'component:component-line-chart'});
+assert.equal(sample.title,'组件详情');
+assert.ok(sample.components.length >= 5);
 console.log('paired basic cards passed');
