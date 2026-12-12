@@ -157,7 +157,7 @@ function validateImage(raw) {
     subtitle:optionalText(raw.subtitle,"副标题",80),
     content:optionalText(raw.content,"说明",160),
     layout:optionalText(raw.layout,"布局",12) || "square",
-    height:raw.layout === "wide" ? wideHeight(raw.height) : size(raw.height,"图片高度")
+    height:raw.layout === "wide" ? wideHeight(raw.height) : raw.height == null ? 112 : size(raw.height,"图片高度")
   };
   if (!/^https:\/\/[^\s]+$/i.test(item.url)) throw new Error("图片需要公开的 HTTPS 地址");
   if (["square","wide"].indexOf(item.layout) < 0) throw new Error("图片布局仅支持 square、wide");
@@ -175,7 +175,7 @@ function renderImage(item, id) {
     var labels = [textNode(id+"-title",item.title,12,false)];
     if (item.subtitle) labels.push(textNode(id+"-subtitle",item.subtitle,10,true));
     return {id:id,card:{children:[
-      {id:id+"-picture",image:{url:item.url,height:Math.min(item.height,112)}},
+      {id:id+"-picture",image:{url:item.url,height:112,heightFraction:0.6}},
       {id:id+"-copy",stack:{spacing:2,padding:8,children:labels}}
     ],detailTitle:item.title,detailChildren:detail,expandOnTap:true,
     appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE"},aspectRatio:1,padding:0,spacing:0}};

@@ -12,12 +12,12 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/cuebo.png",
-      "version": "1.18.0",
+      "version": "1.18.1",
       "path": "basic-cards",
       "toolCount": 8,
       "networkHosts": [],
       "minAppVersion": "1.3",
-      "minAppBuild": 517
+      "minAppBuild": 518
     },
     {
       "id": "cloudflare",
