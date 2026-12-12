@@ -14,7 +14,7 @@ const context = {
 vm.createContext(context);
 vm.runInContext(fs.readFileSync(__dirname+'/scripts/cuebo-ui-demo.js','utf8'),context);
 vm.runInContext(fs.readFileSync(__dirname+'/main.js','utf8'),context);
-assert.deepEqual(Object.keys(registered),['show_line_chart','show_bar_chart','show_area_chart','show_donut_chart','show_cards','show_image']);
+assert.deepEqual(Object.keys(registered),['show_line_chart','show_bar_chart','show_area_chart','show_donut_chart','show_multi_line_chart','show_segmented_gauge','show_cards','show_image']);
 const points=[{label:'Mon',value:1},{label:'Tue',value:3}];
 const chart={type:'chart',title:'Sales',icon:'chart.bar',content:'26,480',chart_type:'bar',points,accent:'green'};
 const info={type:'info',title:'Weather',icon:'cloud.sun',content:'12°C',detail:'Cloudy',footer:[{icon:'wind',text:'NE wind'}]};
@@ -44,6 +44,24 @@ for (const [name,kind] of [['show_line_chart','LINE'],['show_bar_chart','BAR'],[
   assert.equal(shown.components[0].grid.children[0].card.children[2].chart.kind,'PLUGIN_CHART_KIND_'+kind);
   assert.equal(shown.components[0].grid.children[0].card.expandOnTap,true);
 }
+registered.show_multi_line_chart(JSON.stringify({cards:[
+  {title:'Usage',icon:'chart.xyaxis.line',content:'24',series:[{name:'CPU',points},{name:'RAM',points}]},
+  {title:'Traffic',icon:'chart.xyaxis.line',content:'48',series:[{name:'Upload',points},{name:'Download',points}]}
+]}));
+assert.equal(shown.components[0].grid.children[0].card.children[2].multiLineChart.height,56);
+assert.equal(shown.components[0].grid.children[0].card.detailChildren[2].multiLineChart.height,180);
+registered.show_segmented_gauge(JSON.stringify({cards:[
+  {title:'Storage',icon:'chart.bar',content:'100%',segments:[{label:'Used',value:60,accent:'blue'},{label:'Free',value:40,accent:'green'}]},
+  {title:'Memory',icon:'chart.bar',content:'100%',segments:[{label:'Used',value:70},{label:'Free',value:30}]}
+]}));
+assert.equal(shown.components[0].grid.children[0].card.children[2].segmentedGauge.showLegend,false);
+assert.equal(shown.components[0].grid.children[0].card.detailChildren[2].segmentedGauge.showLegend,true);
+registered.show_cards(JSON.stringify({cards:[
+  {type:'multi_line_chart',title:'Usage',icon:'chart.xyaxis.line',content:'24',series:[{name:'CPU',points},{name:'RAM',points}]},
+  {type:'segmented_gauge',title:'Storage',icon:'chart.bar',content:'100%',segments:[{label:'Used',value:60},{label:'Free',value:40}]}
+]}));
+assert.equal(shown.components[0].grid.children[0].card.children[2].multiLineChart.series.length,2);
+assert.equal(shown.components[0].grid.children[1].card.children[2].segmentedGauge.segments.length,2);
 registered.show_cards(JSON.stringify({cards:[square,chart]}));
 assert.equal(shown.components[0].grid.children[0].card.children[0].image.height,112);
 assert.equal(shown.components[0].grid.children[0].card.children[1].stack.children[0].text.text,'Photo');
@@ -64,6 +82,8 @@ assert.equal(wide.children[0].stack.children[1].stack.children[0].text.text,'Lan
 for (const [name,args] of [
   ['show_cards',{cards:[chart]}],
   ['show_line_chart',{cards:[chart]}],
+  ['show_multi_line_chart',{cards:[{title:'Bad',icon:'chart.xyaxis.line',content:'1',series:[{name:'A',points},{name:'A',points}]},{title:'OK',icon:'chart.xyaxis.line',content:'2',series:[{name:'A',points},{name:'B',points}]}]}],
+  ['show_segmented_gauge',{cards:[{title:'Bad',icon:'chart.bar',content:'1',segments:[{label:'A',value:-1},{label:'B',value:2}]},{title:'OK',icon:'chart.bar',content:'2',segments:[{label:'A',value:1},{label:'B',value:2}]}]}],
   ['show_donut_chart',{cards:[{title:'A',icon:'chart.bar',content:'12',points:[{label:'x',value:-1},{label:'y',value:2}]},{title:'B',icon:'chart.bar',content:'34',points}]}],
   ['show_cards',{cards:[chart,{...chart,chart_type:'pie'}]}],
   ['show_cards',{cards:[info,{type:'info',title:'Empty',icon:'cloud.sun'}]}],
@@ -72,7 +92,9 @@ for (const [name,args] of [
   ['show_image',{image_url:'http://example.com/a.jpg',layout:'wide',height:220,title:'Photo'}]
 ]) assert.throws(()=>registered[name](JSON.stringify(args)));
 const preview=context.dashboard();
-assert.equal(preview.components[1].grid.children.length,2);
+assert.equal(preview.components[1].grid.children.length,6);
+assert.equal(preview.components[1].grid.children[4].card.children[2].multiLineChart.series.length,2);
+assert.equal(preview.components[1].grid.children[5].card.children[2].segmentedGauge.segments.length,3);
 assert.equal(preview.components[2].card.onTap.navigate.route,'catalog');
 assert.equal(preview.components[2].card.appearance.variant,'PLUGIN_COMPONENT_VARIANT_SURFACE');
 const catalog=context.detail({route:'catalog'});

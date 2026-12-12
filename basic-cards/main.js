@@ -78,6 +78,51 @@ function renderChart(raw, id, forcedKind) {
     {id:id+"-detail-plot",chart:{kind:"PLUGIN_CHART_KIND_"+kind.toUpperCase(),height:180,points:points,appearance:{accent:accent}}}
   ]);
 }
+function renderMultiLine(raw, id) {
+  var item = {
+    title:requiredText(raw.title,"标题",40),icon:symbol(raw.icon),
+    subtitle:optionalText(raw.subtitle,"副标题",60),content:requiredText(raw.content,"主要内容",60)
+  };
+  if (!Array.isArray(raw.series) || raw.series.length < 2 || raw.series.length > 4) throw new Error("多序列折线图需要 2–4 组数据");
+  var series = raw.series.map(function(entry) {
+    if (!entry || typeof entry !== "object" || !Array.isArray(entry.points) || entry.points.length < 2 || entry.points.length > 24) throw new Error("每组折线需要 2–24 个点");
+    return {name:requiredText(entry.name,"序列名称",40),points:entry.points.map(function(point) {
+      if (!point || typeof point.value !== "number" || !isFinite(point.value) || Math.abs(point.value) > 1e12) throw new Error("折线数值无效");
+      return {label:requiredText(point.label,"数据标签",40),value:point.value};
+    })};
+  });
+  if (new Set(series.map(function(entry) { return entry.name; })).size !== series.length) throw new Error("序列名称不能重复");
+  var accent = color(raw.accent);
+  return baseCard(id,item,accent,[
+    header(id,item,accent),mainTextNode(id+"-content",item.content),
+    {id:id+"-plot",multiLineChart:{series:series,height:56,options:{hideAxes:true}}}
+  ],[],[
+    header(id+"-detail",item,accent),textNode(id+"-detail-content",item.content,24,false),
+    {id:id+"-detail-plot",multiLineChart:{series:series,height:180}}
+  ]);
+}
+function renderSegmented(raw, id) {
+  var item = {
+    title:requiredText(raw.title,"标题",40),icon:symbol(raw.icon),
+    subtitle:optionalText(raw.subtitle,"副标题",60),content:requiredText(raw.content,"主要内容",60)
+  };
+  if (!Array.isArray(raw.segments) || raw.segments.length < 2 || raw.segments.length > 6) throw new Error("分段仪表需要 2–6 段数据");
+  var segments = raw.segments.map(function(entry) {
+    if (!entry || typeof entry.value !== "number" || !isFinite(entry.value) || entry.value < 0 || entry.value > 1e12) throw new Error("分段数值无效");
+    var segment = {label:requiredText(entry.label,"分段标签",40),value:entry.value};
+    if (entry.accent != null) segment.appearance = {accent:color(entry.accent)};
+    return segment;
+  });
+  if (!segments.some(function(entry) { return entry.value > 0; })) throw new Error("至少一段数值需大于零");
+  var accent = color(raw.accent);
+  return baseCard(id,item,accent,[
+    header(id,item,accent),mainTextNode(id+"-content",item.content),
+    {id:id+"-plot",segmentedGauge:{segments:segments,showLegend:false}}
+  ],[],[
+    header(id+"-detail",item,accent),textNode(id+"-detail-content",item.content,24,false),
+    {id:id+"-detail-plot",segmentedGauge:{segments:segments,showLegend:true}}
+  ]);
+}
 function renderInfo(raw, id) {
   var item = {
     title:requiredText(raw.title,"标题",40),icon:symbol(raw.icon),
@@ -169,6 +214,18 @@ registerChartTool("show_line_chart","line","折线图");
 registerChartTool("show_bar_chart","bar","柱状图");
 registerChartTool("show_area_chart","area","面积图");
 registerChartTool("show_donut_chart","donut","环形图");
+function registerStructuredChartTool(name, title, renderer) {
+  registerTool(name,function(raw) {
+    var input = JSON.parse(raw || "{}");
+    if (!Array.isArray(input.cards) || input.cards.length !== 2) throw new Error("请一次提供两张图表卡，不要补造内容凑数");
+    return show(title,[pair(input.cards.map(function(item,index) {
+      if (!item || typeof item !== "object") throw new Error("图表卡无效");
+      return renderer(item,"basic-"+name+"-"+index);
+    }))],2);
+  });
+}
+registerStructuredChartTool("show_multi_line_chart","多序列折线图",renderMultiLine);
+registerStructuredChartTool("show_segmented_gauge","分段仪表图",renderSegmented);
 registerTool("show_cards",function(raw) {
   var input = JSON.parse(raw || "{}");
   if (!Array.isArray(input.cards) || input.cards.length !== 2) throw new Error("请一次提供两张卡片，不要补造内容凑数");
@@ -176,13 +233,15 @@ registerTool("show_cards",function(raw) {
     if (!item || typeof item !== "object") throw new Error("卡片无效");
     var id = "basic-card-"+index;
     if (item.type === "chart") return renderChart(item,id);
+    if (item.type === "multi_line_chart") return renderMultiLine(item,id);
+    if (item.type === "segmented_gauge") return renderSegmented(item,id);
     if (item.type === "info") return renderInfo(item,id);
     if (item.type === "image") {
       var image = validateImage(item);
       if (image.layout !== "square") throw new Error("横向图片请使用 show_image");
       return renderImage(image,id);
     }
-    throw new Error("卡片类型仅支持 chart、info、image");
+    throw new Error("卡片类型仅支持 chart、multi_line_chart、segmented_gauge、info、image");
   });
   return show("基础卡片",[pair(cards)],2);
 });
@@ -203,13 +262,22 @@ registerTool("show_image",function(raw) {
 });
 function dashboard() {
   var en = typeof host.language === "function" && /^en(?:-|$)/i.test(host.language());
-  var chart = en ? {title:"Weekly data",subtitle:"+12.6%",icon:"chart.bar",content:"26,480",chart_type:"area",accent:"green",points:[{label:"Mon",value:12},{label:"Tue",value:18},{label:"Wed",value:16},{label:"Thu",value:24}]} :
-    {title:"本周数据",subtitle:"较上周 +12.6%",icon:"chart.bar",content:"26,480",chart_type:"area",accent:"green",points:[{label:"周一",value:12},{label:"周二",value:18},{label:"周三",value:16},{label:"周四",value:24}]};
-  var info = en ? {title:"Weather",subtitle:"Beijing",icon:"cloud.sun",content:"12°C",detail:"Cloudy · feels like 10°C",accent:"blue",footer:[{icon:"wind",text:"NE wind"},{icon:"humidity",text:"45%"}]} :
-    {title:"环境概览",subtitle:"北京市",icon:"cloud.sun",content:"12°C",detail:"多云 · 体感 10°C",accent:"blue",footer:[{icon:"wind",text:"东北风 3 级"},{icon:"humidity",text:"湿度 45%"}]};
+  var points = [{label:en?"Mon":"周一",value:12},{label:en?"Tue":"周二",value:18},{label:en?"Wed":"周三",value:16},{label:en?"Thu":"周四",value:24}];
+  var charts = [
+    renderChart({title:en?"Line":"折线图",icon:"chart.xyaxis.line",content:"24",accent:"blue",points:points},"preview-line","line"),
+    renderChart({title:en?"Bar":"柱状图",icon:"chart.bar",content:"24",accent:"orange",points:points},"preview-bar","bar"),
+    renderChart({title:en?"Area":"面积图",icon:"chart.line.uptrend.xyaxis",content:"24",accent:"green",points:points},"preview-area","area"),
+    renderChart({title:en?"Donut":"环形图",icon:"chart.pie",content:"100%",accent:"purple",points:[{label:"A",value:45},{label:"B",value:35},{label:"C",value:20}]},"preview-donut","donut"),
+    renderMultiLine({title:en?"Multi-line":"多序列折线图",icon:"chart.xyaxis.line",content:"2 "+(en?"series":"条趋势"),series:[
+      {name:en?"Usage":"使用率",points:points},{name:en?"Capacity":"容量",points:[{label:points[0].label,value:16},{label:points[1].label,value:14},{label:points[2].label,value:20},{label:points[3].label,value:22}]}
+    ]},"preview-multi-line"),
+    renderSegmented({title:en?"Segments":"分段仪表图",icon:"chart.bar",content:"100%",segments:[
+      {label:en?"Used":"已用",value:55,accent:"blue"},{label:en?"Cache":"缓存",value:25,accent:"purple"},{label:en?"Free":"可用",value:20,accent:"green"}
+    ]},"preview-segmented")
+  ];
   return {title:en?"Basic Cards":"基础卡片",components:[
     {id:"preview-note",text:{text:en?"Examples only":"以下仅为示例",style:"PLUGIN_TEXT_STYLE_CAPTION"}},
-    {id:"preview-grid",grid:{columns:2,spacing:10,children:[renderChart(chart,"preview-chart"),renderInfo(info,"preview-info")]}},
+    {id:"preview-grid",grid:{columns:2,spacing:10,children:charts}},
     {id:"catalog-link",card:{appearance:{variant:"PLUGIN_COMPONENT_VARIANT_SURFACE",accent:"PLUGIN_ACCENT_BLUE"},padding:12,
       onTap:{navigate:{surface:"detail",route:"catalog"}},children:[
         {id:"catalog-link-row",stack:{axis:"PLUGIN_STACK_AXIS_HORIZONTAL",spacing:10,children:[
