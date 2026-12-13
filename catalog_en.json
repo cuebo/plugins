@@ -55,6 +55,10 @@
     "name": "Server Management",
     "description": "Show server or NAS status and inspect Docker containers in the Agent's selected environment."
   },
+  "surge": {
+    "name": "Surge Control",
+    "description": "Inspect Surge on this iPhone and change outbound mode, policy groups, modules, or features with approval."
+  },
   "telegram-groups": {
     "name": "Telegram Groups",
     "description": "Read group messages, choose a group, reply, and vote; manage messages and members with confirmation."

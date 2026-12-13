@@ -260,6 +260,24 @@
       "networkHosts": []
     },
     {
+      "id": "surge",
+      "name": "Surge 控制",
+      "description": "查看本机 Surge 状态、策略组与模块，并在确认后切换出站模式或节点。",
+      "localizations": {
+        "en": {
+          "name": "Surge Control",
+          "description": "Inspect Surge on this iPhone and change outbound mode, policy groups, modules, or features with approval."
+        }
+      },
+      "iconURL": null,
+      "version": "1.0.0",
+      "path": "surge",
+      "toolCount": 8,
+      "networkHosts": [
+        "127.0.0.1"
+      ]
+    },
+    {
       "id": "telegram-groups",
       "name": "Telegram 群消息",
       "description": "读取群消息、选群、回复和投票，并在确认后管理群消息与成员",

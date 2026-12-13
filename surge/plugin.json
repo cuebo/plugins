@@ -1,0 +1,36 @@
+{
+  "id": "surge",
+  "name": "Surge 控制",
+  "description": "查看本机 Surge 状态、策略组与模块，并在确认后切换出站模式或节点。",
+  "pe": "此插件控制用户当前 iPhone 上运行的 Surge。读取状态时使用实时 API 数据。切换模式、策略组、模块和功能前，先读取当前配置并核对目标名称；仅在用户明确要求时调用写工具，App 会再次确认。不要把 API Key 或原始配置文件写进回答。若 Surge 未运行、API 未开启或请求失败，说明实际错误，不推测已执行成功。不要用此插件停止 Surge 引擎。",
+  "version": "1.0.0",
+  "files": {"main.js": "main.js"},
+  "networkHosts": ["127.0.0.1"],
+  "config": [
+    {"id": "port", "title": "本机 HTTP API 端口（默认 6171）", "type": "text"},
+    {"id": "api_key", "title": "Surge HTTP API Key", "type": "secret", "required": true}
+  ],
+  "tools": [
+    {"name": "status", "description": "读取本机 Surge 的出站模式、全局策略和策略组。"},
+    {"name": "list_policy_groups", "description": "列出策略组及其可选策略。"},
+    {"name": "list_modules", "description": "列出模块及当前启用状态。"},
+    {"name": "get_feature", "description": "查看 MITM、脚本或重写功能的启用状态。", "parameters": {
+      "feature": {"type": "string", "description": "mitm、scripting 或 rewrite", "required": true}
+    }},
+    {"name": "set_mode", "description": "切换规则、直连或全局代理模式。", "requiresApproval": true, "parameters": {
+      "mode": {"type": "string", "description": "rule、direct 或 proxy", "required": true}
+    }},
+    {"name": "select_policy", "description": "切换指定手动策略组的节点。", "requiresApproval": true, "parameters": {
+      "group_name": {"type": "string", "description": "从 list_policy_groups 查到的策略组名称", "required": true},
+      "policy": {"type": "string", "description": "该策略组的可选策略名称", "required": true}
+    }},
+    {"name": "set_module", "description": "启用或关闭已安装的一个 Surge 模块。", "requiresApproval": true, "parameters": {
+      "name": {"type": "string", "description": "从 list_modules 查到的模块名称", "required": true},
+      "enabled": {"type": "boolean", "description": "是否启用", "required": true}
+    }},
+    {"name": "set_feature", "description": "开启或关闭 MITM、脚本或重写功能。", "requiresApproval": true, "parameters": {
+      "feature": {"type": "string", "description": "mitm、scripting 或 rewrite", "required": true},
+      "enabled": {"type": "boolean", "description": "是否启用", "required": true}
+    }}
+  ]
+}
