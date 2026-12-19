@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the six Google service manifests after setting GOOGLE_SERVICES_CLIENT_ID."""
+"""Generate the Google service manifests after setting GOOGLE_SERVICES_CLIENT_ID."""
 import json
 import os
 import re
@@ -17,11 +17,6 @@ SERVICES = {
         ("list_sitemaps", "列出站点地图", "List sitemaps", "site_url"),
         ("submit_sitemap", "提交站点地图", "Submit sitemap", "site_url sitemap_url"),
         ("delete_sitemap", "移除站点地图", "Remove sitemap", "site_url sitemap_url")]),
-    "google-drive": ("Google Drive", "Google 云端硬盘", "查看和整理 Cuebo 创建或已授权的云端硬盘文件，写入前确认。", "Find and organize Drive files created by or individually authorized to Cuebo.", "https://www.googleapis.com/auth/drive.file", ["www.googleapis.com"], [
-        ("list_files", "搜索已授权文件", "Find authorized files", ""), ("get_file", "查看文件", "Get file", "file_id"),
-        ("create_folder", "创建文件夹", "Create folder", "name"), ("update_file", "修改文件信息", "Update file metadata", "file_id"),
-        ("move_file", "移动文件", "Move file", "file_id target_folder_id current_folder_id"), ("copy_file", "复制文件", "Copy file", "file_id"),
-        ("set_trash", "管理回收站", "Move or restore file", "file_id trashed"), ("list_permissions", "查看共享权限", "List permissions", "file_id")]),
     "google-docs": ("Google Docs", "Google 文档", "读取和编辑 Google 文档，写入前确认。", "Read and edit Google Docs with approval for changes.", "https://www.googleapis.com/auth/documents", ["docs.googleapis.com"], [
         ("read_document", "阅读文档", "Read document", "document_id"), ("create_document", "新建文档", "Create document", "title"),
         ("append_text", "追加正文", "Append text", "document_id text"), ("replace_text", "替换文字", "Replace text", "document_id find replace"),
@@ -45,7 +40,6 @@ SERVICES = {
 
 WRITES = {
     "search-console": {"submit_sitemap", "delete_sitemap"},
-    "google-drive": {"create_folder", "update_file", "move_file", "copy_file", "set_trash"},
     "google-docs": {"create_document", "append_text", "replace_text", "batch_update"},
     "google-sheets": {"create_spreadsheet", "update_values", "append_values", "clear_values", "batch_update"},
     "google-tasks": {"create_task", "update_task", "move_task", "delete_task"},
@@ -69,7 +63,7 @@ for service_id, (english, chinese, description, en_description, scope, hosts, to
         if used:
             parameters = {}
             for key in sorted(used):
-                kind = "boolean" if key in {"trashed", "formatted", "raw", "show_completed", "show_hidden", "notify_attendees", "match_case"} else "number" if key == "limit" else "array" if key == "calendar_ids" else "string"
+                kind = "boolean" if key in {"formatted", "raw", "show_completed", "show_hidden", "notify_attendees", "match_case"} else "number" if key == "limit" else "array" if key == "calendar_ids" else "string"
                 item = {"type": kind}
                 if kind == "array": item["items"] = {"type": "string"}
                 if key in required_names: item["required"] = True
@@ -101,14 +95,6 @@ for service_id, (english, chinese, description, en_description, scope, hosts, to
         "localizations": {"en": {"name": english, "description": en_description,
             "pe": f"Use {english} only as requested. Explain the target and impact before writing or deleting; the app asks for approval for each write."}},
     }
-    if service_id == "google-drive":
-        manifest["version"] = "1.1.0"
-        manifest["pe"] = '仅按用户要求操作 Cuebo 创建或用户单独授权的 Drive 文件。搜索仅覆盖这些文件；无法访问其他文件时请如实说明。写入或删除前说明目标和影响，App 会逐次请求批准。'
-        manifest["oauth"]["provider"] = "google-drive-file"
-        manifest["oauth"]["callbackURL"] = "cuebo://plugin-auth/google-drive-file"
-        manifest["oauth"]["consentDisclosure"] = {'zh-Hans': 'Cuebo 仅可访问由此应用创建或用户单独授权的云端硬盘文件，写入操作需逐次批准。相关工具结果可能发送给你选择的模型服务商。OAuth 中转仅交换和刷新令牌，令牌保存在本机钥匙串。若之前连接过云端硬盘，请撤销旧的广泛授权后重新连接。', 'en': 'Cuebo can access only Drive files created by this app or individually authorized by you. Writes require approval. Relevant results may be sent to your selected model provider. The OAuth relay exchanges and refreshes tokens; tokens stay in the iOS Keychain. If previously connected, revoke the old broad access and reconnect.'}
-        manifest["tools"][0]["description"] = "搜索由 Cuebo 创建或已单独授权的文件。"
-        manifest["localizations"]["en"]["pe"] = 'Access only Drive files created by or individually authorized to Cuebo. Searches cover only those files. Explain access limitations and confirm writes or deletions; the app requests approval.'
     path = ROOT / service_id / "plugin.json"
     path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

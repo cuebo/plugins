@@ -15,10 +15,6 @@
     "name": "GitHub",
     "description": "View profile, contribution calendar, and repository cards, and manage issues and pull requests."
   },
-  "gmail": {
-    "name": "Gmail",
-    "description": "Send plain-text email through Gmail with approval."
-  },
   "google-calendar": {
     "name": "Google Calendar",
     "description": "Read calendars and events; change events with approval."
@@ -26,10 +22,6 @@
   "google-docs": {
     "name": "Google Docs",
     "description": "Read and edit Google Docs with approval for changes."
-  },
-  "google-drive": {
-    "name": "Google Drive",
-    "description": "Find and organize Drive files created by or individually authorized to Cuebo."
   },
   "google-sheets": {
     "name": "Google Sheets",

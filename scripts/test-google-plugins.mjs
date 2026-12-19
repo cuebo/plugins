@@ -3,10 +3,9 @@ import {readFile} from "node:fs/promises";
 import {createContext, runInContext} from "node:vm";
 
 const root = new URL("../", import.meta.url);
-const services = ["search-console", "google-drive", "google-docs", "google-sheets", "google-tasks", "google-calendar"];
+const services = ["search-console", "google-docs", "google-sheets", "google-tasks", "google-calendar"];
 const expected = {
   "search-console": {read:["list_sites", {}], write:["submit_sitemap", {site_url:"sc-domain:example.com", sitemap_url:"https://example.com/sitemap.xml"}], host:"www.googleapis.com"},
-  "google-drive": {read:["list_files", {}], write:["create_folder", {name:"Test folder"}], host:"www.googleapis.com"},
   "google-docs": {read:["read_document", {document_id:"doc1"}], write:["create_document", {title:"Test document"}], host:"docs.googleapis.com"},
   "google-sheets": {read:["read_values", {spreadsheet_id:"sheet1", range:"Sheet1!A1:B2"}], write:["create_spreadsheet", {title:"Test spreadsheet"}], host:"sheets.googleapis.com"},
   "google-tasks": {read:["list_tasklists", {}], write:["create_task", {tasklist_id:"list1", title:"Test task"}], host:"tasks.googleapis.com"},
@@ -14,7 +13,6 @@ const expected = {
 };
 const writes = {
   "search-console":["submit_sitemap", "delete_sitemap"],
-  "google-drive":["create_folder", "update_file", "move_file", "copy_file", "set_trash"],
   "google-docs":["create_document", "append_text", "replace_text", "batch_update"],
   "google-sheets":["create_spreadsheet", "update_values", "append_values", "clear_values", "batch_update"],
   "google-tasks":["create_task", "update_task", "move_task", "delete_task"],
@@ -40,10 +38,6 @@ for (const service of services) {
   assert.deepEqual(manifest.tools.filter(tool => tool.requiresApproval).map(tool => tool.name).sort(), writes[service].sort());
   assert.equal(manifest.minAppVersion, "1.1");
   assert.ok(manifest.oauth.scope);
-  if (service === "google-drive") {
-    assert.equal(manifest.oauth.scope, "https://www.googleapis.com/auth/drive.file");
-    assert.equal(manifest.oauth.provider, "google-drive-file");
-  }
   for (const [kind, [name, input]] of Object.entries({read:expected[service].read, write:expected[service].write})) {
     const declared = manifest.tools.find(tool => tool.name === name);
     assert.equal(declared.requiresApproval === true, kind === "write", `${service}/${name} approval mismatch`);

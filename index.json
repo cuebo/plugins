@@ -75,24 +75,6 @@
       ]
     },
     {
-      "id": "gmail",
-      "name": "Gmail",
-      "description": "通过 Gmail 发送纯文本邮件，发送前需确认。",
-      "localizations": {
-        "en": {
-          "name": "Gmail",
-          "description": "Send plain-text email through Gmail with approval."
-        }
-      },
-      "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/gmail.png",
-      "version": "1.1.0",
-      "path": "gmail",
-      "toolCount": 1,
-      "networkHosts": [
-        "gmail.googleapis.com"
-      ]
-    },
-    {
       "id": "google-calendar",
       "name": "Google 日历",
       "description": "查看日程和忙闲状态，确认后创建或修改日程。",
@@ -127,25 +109,6 @@
       "toolCount": 5,
       "networkHosts": [
         "docs.googleapis.com"
-      ],
-      "minAppVersion": "1.1"
-    },
-    {
-      "id": "google-drive",
-      "name": "Google 云端硬盘",
-      "description": "查看和整理 Cuebo 创建或已授权的云端硬盘文件，写入前确认。",
-      "localizations": {
-        "en": {
-          "name": "Google Drive",
-          "description": "Find and organize Drive files created by or individually authorized to Cuebo."
-        }
-      },
-      "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/google-drive.png",
-      "version": "1.1.0",
-      "path": "google-drive",
-      "toolCount": 8,
-      "networkHosts": [
-        "www.googleapis.com"
       ],
       "minAppVersion": "1.1"
     },

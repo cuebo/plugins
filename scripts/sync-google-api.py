@@ -5,7 +5,7 @@ import sys
 
 root = Path(__file__).resolve().parent.parent
 source = (root / "scripts/google-api-common.js").read_bytes()
-plugins = ("search-console", "google-drive", "google-docs", "google-sheets", "google-tasks", "google-calendar")
+plugins = ("search-console", "google-docs", "google-sheets", "google-tasks", "google-calendar")
 check = "--check" in sys.argv
 for plugin in plugins:
     target = root / plugin / "scripts/google-api.js"
