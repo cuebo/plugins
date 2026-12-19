@@ -40,6 +40,10 @@ for (const service of services) {
   assert.deepEqual(manifest.tools.filter(tool => tool.requiresApproval).map(tool => tool.name).sort(), writes[service].sort());
   assert.equal(manifest.minAppVersion, "1.1");
   assert.ok(manifest.oauth.scope);
+  if (service === "google-drive") {
+    assert.equal(manifest.oauth.scope, "https://www.googleapis.com/auth/drive.file");
+    assert.equal(manifest.oauth.provider, "google-drive-file");
+  }
   for (const [kind, [name, input]] of Object.entries({read:expected[service].read, write:expected[service].write})) {
     const declared = manifest.tools.find(tool => tool.name === name);
     assert.equal(declared.requiresApproval === true, kind === "write", `${service}/${name} approval mismatch`);

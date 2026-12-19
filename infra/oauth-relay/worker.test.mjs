@@ -25,7 +25,7 @@ const servicesVerifier = "v".repeat(64);
 const servicesChallenge = createHash("sha256").update(servicesVerifier).digest("base64url");
 for (const [provider, scope] of Object.entries({
   "search-console":"https://www.googleapis.com/auth/webmasters",
-  "google-drive":"https://www.googleapis.com/auth/drive",
+  "google-drive":"https://www.googleapis.com/auth/drive.file",
   "google-docs":"https://www.googleapis.com/auth/documents",
   "google-sheets":"https://www.googleapis.com/auth/spreadsheets",
   "google-tasks":"https://www.googleapis.com/auth/tasks",
@@ -36,6 +36,20 @@ for (const [provider, scope] of Object.entries({
     response_type:"code", scope, access_type:"offline", prompt:"consent", state:"s".repeat(43),
     code_challenge:servicesChallenge, code_challenge_method:"S256"})) auth.searchParams.set(key, value);
   assert.equal((await worker.fetch(new Request(auth))).status, 503);
+  if (provider === "google-drive") {
+    const broad = new URL(auth);
+    broad.searchParams.set("scope", "https://www.googleapis.com/auth/drive");
+    const legacyStart = await worker.fetch(new Request(broad), googleServicesEnv);
+    assert.equal(legacyStart.status, 302);
+    const legacyGoogle = new URL(legacyStart.headers.get("location"));
+    assert.equal(legacyGoogle.searchParams.get("scope"), scope);
+    const legacyCallback = new URL("https://oauth.myservers.plus/google-drive");
+    legacyCallback.searchParams.set("state", legacyGoogle.searchParams.get("state"));
+    legacyCallback.searchParams.set("code", "legacy-code");
+    const legacyResult = await worker.fetch(new Request(legacyCallback), googleServicesEnv);
+    assert.equal(legacyResult.status, 302);
+    assert.equal(new URL(legacyResult.headers.get("location")).pathname, "/google-drive");
+  }
   const started = await worker.fetch(new Request(auth), googleServicesEnv);
   assert.equal(started.status, 302);
   const googleAuth = new URL(started.headers.get("location"));
@@ -49,7 +63,7 @@ for (const [provider, scope] of Object.entries({
   const appCallback = new URL(result.headers.get("location"));
   assert.equal(appCallback.searchParams.get("state"), "s".repeat(43));
   assert.equal(appCallback.hostname, "plugin-auth");
-  assert.equal(appCallback.pathname, `/${provider}`);
+  assert.equal(appCallback.pathname, `/${provider === "google-drive" ? "google-drive-file" : provider}`);
   const ticket = appCallback.searchParams.get("code");
   const wrongProvider = provider === "google-drive" ? "google-docs" : "google-drive";
   const wrongCallback = new URL(`https://oauth.myservers.plus/${wrongProvider}`);
@@ -57,10 +71,11 @@ for (const [provider, scope] of Object.entries({
   wrongCallback.searchParams.set("code", "one-time-code");
   assert.equal((await worker.fetch(new Request(wrongCallback), googleServicesEnv)).status, 400);
   const originalServiceFetch = globalThis.fetch;
+  let returnedScope = scope;
   globalThis.fetch = async (url, options) => {
     assert.equal(url, "https://oauth2.googleapis.com/token");
     assert.equal(new URLSearchParams(options.body).get("redirect_uri"), `https://oauth.myservers.plus/${provider}`);
-    return new Response(JSON.stringify({access_token:"access", refresh_token:"refresh", expires_in:3600}), {status:200});
+    return new Response(JSON.stringify({access_token:"access", refresh_token:"refresh", expires_in:3600, scope:returnedScope}), {status:200});
   };
   try {
     const form = new URLSearchParams({client_id:"services-client", grant_type:"authorization_code", code:ticket,
@@ -68,6 +83,9 @@ for (const [provider, scope] of Object.entries({
     const tokenRequest = () => new Request(`https://oauth.myservers.plus/${provider}/token`,
       {method:"POST", headers:{"content-type":"application/x-www-form-urlencoded"}, body:form});
     assert.equal((await worker.fetch(tokenRequest(), googleServicesEnv)).status, 200);
+    returnedScope = "https://www.googleapis.com/auth/drive";
+    assert.equal((await worker.fetch(tokenRequest(), googleServicesEnv)).status, 403);
+    returnedScope = scope;
     assert.equal((await worker.fetch(new Request(`https://oauth.myservers.plus/${wrongProvider}/token`,
       {method:"POST", headers:{"content-type":"application/x-www-form-urlencoded"}, body:form}), googleServicesEnv)).status, 400);
   } finally { globalThis.fetch = originalServiceFetch; }
@@ -138,10 +156,25 @@ try {
 const gmailEnv = {GMAIL_CLIENT_ID:"gmail-client", GMAIL_CLIENT_SECRET:"gmail-test-secret"};
 const gmailAuthorize = new URL("https://oauth.myservers.plus/gmail/authorize");
 for (const [key, value] of Object.entries({client_id:"gmail-client", redirect_uri:"https://oauth.myservers.plus/gmail",
-  response_type:"code", scope:"https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/gmail.labels",
+  response_type:"code", scope:"https://www.googleapis.com/auth/gmail.send",
   access_type:"offline", prompt:"consent", state:"s".repeat(43), code_challenge:challenge,
   code_challenge_method:"S256"})) gmailAuthorize.searchParams.set(key, value);
 assert.equal((await worker.fetch(new Request(gmailAuthorize))).status, 503);
+const broadGmail = new URL(gmailAuthorize);
+broadGmail.searchParams.set("scope", "https://www.googleapis.com/auth/gmail.modify");
+assert.equal((await worker.fetch(new Request(broadGmail), gmailEnv)).status, 400);
+const legacyGmail = new URL(gmailAuthorize);
+legacyGmail.searchParams.set("scope", "https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/gmail.labels");
+const legacyGmailStart = await worker.fetch(new Request(legacyGmail), gmailEnv);
+assert.equal(legacyGmailStart.status, 302);
+const legacyGmailGoogle = new URL(legacyGmailStart.headers.get("location"));
+assert.equal(legacyGmailGoogle.searchParams.get("scope"), "https://www.googleapis.com/auth/gmail.send");
+const legacyGmailCallback = new URL("https://oauth.myservers.plus/gmail");
+legacyGmailCallback.searchParams.set("state", legacyGmailGoogle.searchParams.get("state"));
+legacyGmailCallback.searchParams.set("code", "legacy-code");
+const legacyGmailReturn = await worker.fetch(new Request(legacyGmailCallback), gmailEnv);
+assert.equal(legacyGmailReturn.status, 302);
+assert.equal(new URL(legacyGmailReturn.headers.get("location")).pathname, "/gmail");
 const gmailStart = await worker.fetch(new Request(gmailAuthorize), gmailEnv);
 assert.equal(gmailStart.status, 302);
 const googleURL = new URL(gmailStart.headers.get("location"));
@@ -154,9 +187,11 @@ gmailCallback.searchParams.set("code", "google-one-time-code");
 const gmailReturn = await worker.fetch(new Request(gmailCallback), gmailEnv);
 assert.equal(gmailReturn.status, 302);
 const gmailAppURL = new URL(gmailReturn.headers.get("location"));
+assert.equal(gmailAppURL.pathname, "/gmail-send");
 assert.equal(gmailAppURL.searchParams.get("state"), "s".repeat(43));
 const gmailTicket = gmailAppURL.searchParams.get("code");
 let gmailTokenCalls = 0;
+let gmailReturnedScope = "https://www.googleapis.com/auth/gmail.send";
 globalThis.fetch = async (url, options) => {
   gmailTokenCalls++;
   assert.equal(url, "https://oauth2.googleapis.com/token");
@@ -165,10 +200,10 @@ globalThis.fetch = async (url, options) => {
   if (body.get("grant_type") === "authorization_code") {
     assert.equal(body.get("code"), "google-one-time-code");
     assert.equal(body.get("code_verifier"), verifier);
-    return new Response(JSON.stringify({access_token:"gmail-access", refresh_token:"gmail-refresh", expires_in:3600}), {status:200});
+    return new Response(JSON.stringify({access_token:"gmail-access", refresh_token:"gmail-refresh", expires_in:3600, scope:gmailReturnedScope}), {status:200});
   }
   assert.equal(body.get("refresh_token"), "gmail-refresh");
-  return new Response(JSON.stringify({access_token:"gmail-new-access", expires_in:3600}), {status:200});
+  return new Response(JSON.stringify({access_token:"gmail-new-access", expires_in:3600, scope:gmailReturnedScope}), {status:200});
 };
 try {
   const form = new URLSearchParams({client_id:"gmail-client", grant_type:"authorization_code", code:gmailTicket,
@@ -184,6 +219,8 @@ try {
   assert.equal(refreshed.status, 200);
   assert.deepEqual(await refreshed.json(), {access_token:"gmail-new-access", expires_in:3600});
   assert.equal(gmailTokenCalls, 2);
+  gmailReturnedScope = "https://www.googleapis.com/auth/gmail.modify";
+  assert.equal((await worker.fetch(makeRequest(new URLSearchParams({client_id:"gmail-client", grant_type:"refresh_token", refresh_token:"gmail-refresh"})), gmailEnv)).status, 403);
 } finally { globalThis.fetch = originalFetch; }
 const ga4Env = {GA4_CLIENT_ID:"ga4-client", GA4_CLIENT_SECRET:"ga4-test-secret"};
 const ga4Authorize = new URL("https://oauth.myservers.plus/ga4/authorize");

@@ -17,7 +17,7 @@
   },
   "gmail": {
     "name": "Gmail",
-    "description": "Search and read mail, manage drafts, labels and inbox, and send email with approval."
+    "description": "Send plain-text email through Gmail with approval."
   },
   "google-calendar": {
     "name": "Google Calendar",
@@ -29,7 +29,7 @@
   },
   "google-drive": {
     "name": "Google Drive",
-    "description": "Find and organize Drive files with approval for changes."
+    "description": "Find and organize Drive files created by or individually authorized to Cuebo."
   },
   "google-sheets": {
     "name": "Google Sheets",

@@ -12,7 +12,7 @@ App 读取根目录的 [`index.json`](index.json) 展示可安装插件。索引
 | [`cloudflare/`](cloudflare/) | 查看域名、流量、DNS、Workers 与 Pages，管理受控操作 | `https://github.com/cuebo/plugins/tree/main/cloudflare` |
 | [`ga4/`](ga4/) | 查询 GA4 报表、实时数据和配置，确认后管理配置 | `https://github.com/cuebo/plugins/tree/main/ga4` |
 | [`search-console/`](search-console/) | 查询搜索表现、检查收录、管理站点地图 | `https://github.com/cuebo/plugins/tree/main/search-console` |
-| [`google-drive/`](google-drive/) | 搜索、查看和整理云端硬盘文件 | `https://github.com/cuebo/plugins/tree/main/google-drive` |
+| [`google-drive/`](google-drive/) | 搜索、查看和整理 Cuebo 创建或已授权的云端硬盘文件 | `https://github.com/cuebo/plugins/tree/main/google-drive` |
 | [`google-docs/`](google-docs/) | 阅读和编辑 Google 文档 | `https://github.com/cuebo/plugins/tree/main/google-docs` |
 | [`google-sheets/`](google-sheets/) | 读取和编辑表格单元格与结构 | `https://github.com/cuebo/plugins/tree/main/google-sheets` |
 | [`google-tasks/`](google-tasks/) | 查看和管理任务 | `https://github.com/cuebo/plugins/tree/main/google-tasks` |

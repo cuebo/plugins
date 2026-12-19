@@ -77,17 +77,17 @@
     {
       "id": "gmail",
       "name": "Gmail",
-      "description": "搜索和阅读邮件与会话，管理草稿、标签和收件箱，并在确认后发送邮件。",
+      "description": "通过 Gmail 发送纯文本邮件，发送前需确认。",
       "localizations": {
         "en": {
           "name": "Gmail",
-          "description": "Search and read mail, manage drafts, labels and inbox, and send email with approval."
+          "description": "Send plain-text email through Gmail with approval."
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/gmail.png",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "path": "gmail",
-      "toolCount": 20,
+      "toolCount": 1,
       "networkHosts": [
         "gmail.googleapis.com"
       ]
@@ -133,15 +133,15 @@
     {
       "id": "google-drive",
       "name": "Google 云端硬盘",
-      "description": "搜索和整理云端硬盘文件，写入前确认。",
+      "description": "查看和整理 Cuebo 创建或已授权的云端硬盘文件，写入前确认。",
       "localizations": {
         "en": {
           "name": "Google Drive",
-          "description": "Find and organize Drive files with approval for changes."
+          "description": "Find and organize Drive files created by or individually authorized to Cuebo."
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/google-drive.png",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "path": "google-drive",
       "toolCount": 8,
       "networkHosts": [
