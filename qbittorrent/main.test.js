@@ -92,14 +92,14 @@ test("reads a real overview, filtered list, details and categories", () => {
   const overview = f.invoke("overview");
   assert.equal(overview.download_bps, 1024);
   assert.equal(overview.active_sample.length, 1);
-  assert.equal(overview.shown, true);
+  assert.ok(!("shown" in overview));
   const list = f.invoke("list_torrents", {category:"linux", limit:10});
   assert.equal(list.torrents.length, 1);
   assert.equal(list.torrents[0].hash, hashA);
   assert.equal(f.invoke("list_torrents", {keyword:"fedora"}).torrents[0].hash, hashB);
   assert.equal(f.invoke("torrent_details", {hash:hashA}).properties.save_path, "/downloads");
   assert.equal(f.invoke("categories").categories[0].name, "linux");
-  assert.equal(f.cards.length, 3);
+  assert.equal(f.cards.length, 0);
 });
 
 test("adds a magnet and reports pending processing without claiming completion", () => {

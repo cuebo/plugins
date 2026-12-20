@@ -13,7 +13,7 @@
   },
   "github": {
     "name": "GitHub",
-    "description": "View profile, contribution calendar, and repository cards, and manage issues and pull requests."
+    "description": "View profile, contribution calendar, and repository activity, and manage issues and pull requests."
   },
   "google-calendar": {
     "name": "Google Calendar",
@@ -45,7 +45,7 @@
   },
   "server-status": {
     "name": "Server Management",
-    "description": "Show server or NAS status and inspect Docker containers in the Agent's selected environment."
+    "description": "Validate server or NAS metrics and inspect Docker containers in the Agent's selected environment."
   },
   "surge": {
     "name": "Surge Control",

@@ -131,43 +131,6 @@ function qbtRequireCategory(name) {
   if (name && !Object.prototype.hasOwnProperty.call(qbtCategories(), name)) throw new Error("分类不存在，请先查询 categories");
 }
 
-function qbtRate(value) {
-  var n = Number(value) || 0;
-  if (n >= 1048576) return (Math.round(n / 104857.6) / 10) + " MiB/s";
-  if (n >= 1024) return (Math.round(n / 102.4) / 10) + " KiB/s";
-  return Math.round(n) + " B/s";
-}
-
-function qbtCard(title, children) {
-  if (!host.ui) return false;
-  var card = {id:"qbt" + Date.now().toString(36) + Math.floor(Math.random() * 100000).toString(36),
-    title:title, components:[{id:"qbt-card",card:{children:children}}]};
-  try { return JSON.parse(host.ui("show", JSON.stringify(card))).ok === true; }
-  catch (_) { return false; }
-}
-
-function qbtSummaryCard(transfer, torrents) {
-  var children = [
-    {id:"heading",text:{text:qbtText("传输概览", "Transfer overview"),style:"PLUGIN_TEXT_STYLE_TITLE"}},
-    {id:"download",text:{text:"↓ " + qbtRate(transfer.dl_info_speed),style:"PLUGIN_TEXT_STYLE_BODY"}},
-    {id:"upload",text:{text:"↑ " + qbtRate(transfer.up_info_speed),style:"PLUGIN_TEXT_STYLE_BODY"}},
-    {id:"connection",text:{text:qbtText("连接：", "Connection: ") + String(transfer.connection_status || "—"),style:"PLUGIN_TEXT_STYLE_CAPTION"}}
-  ];
-  torrents.slice(0, 5).forEach(function(item, index) {
-    children.push({id:"task" + index,text:{text:String(item.name || "—").slice(0, 70) + " · " + Math.round((Number(item.progress) || 0) * 100) + "%",style:"PLUGIN_TEXT_STYLE_CAPTION"}});
-  });
-  return qbtCard(qbtText("qBittorrent 状态", "qBittorrent status"), children);
-}
-
-function qbtListCard(torrents) {
-  var children = [{id:"heading",text:{text:qbtText("任务列表", "Torrents"),style:"PLUGIN_TEXT_STYLE_TITLE"}}];
-  torrents.slice(0, 8).forEach(function(item, index) {
-    children.push({id:"task" + index,text:{text:String(item.name || "—").slice(0, 65) + " · " + Math.round((Number(item.progress) || 0) * 100) + "% · " + String(item.state || "—"),style:"PLUGIN_TEXT_STYLE_BODY"}});
-  });
-  if (!torrents.length) children.push({id:"empty",text:{text:qbtText("没有符合条件的任务", "No matching torrents"),style:"PLUGIN_TEXT_STYLE_CAPTION"}});
-  return qbtCard(qbtText("qBittorrent 任务", "qBittorrent torrents"), children);
-}
-
 registerTool("overview", qbtTool(function() {
   var transfer = qbtRequest("GET", "transfer/info").data;
   if (!transfer || typeof transfer !== "object") throw new Error("传输概览响应格式不正确");
@@ -175,8 +138,7 @@ registerTool("overview", qbtTool(function() {
   return {ok:true, connection_status:transfer.connection_status || null,
     download_bps:transfer.dl_info_speed, upload_bps:transfer.up_info_speed,
     downloaded_bytes:transfer.dl_info_data, uploaded_bytes:transfer.up_info_data,
-    active_sample:active.map(qbtTorrent), active_sample_limit:10,
-    shown:qbtSummaryCard(transfer, active)};
+    active_sample:active.map(qbtTorrent), active_sample_limit:10};
 }));
 
 registerTool("list_torrents", qbtTool(function(a) {
@@ -193,8 +155,7 @@ registerTool("list_torrents", qbtTool(function(a) {
     params.limit = limit;
     params.offset = offset;
     var page = qbtList(params).map(qbtTorrent);
-    return {ok:true, torrents:page, offset:offset, next_offset:page.length === limit ? offset + page.length : null,
-      shown:qbtListCard(page)};
+    return {ok:true, torrents:page, offset:offset, next_offset:page.length === limit ? offset + page.length : null};
   }
   var found = [];
   var scanned = 0;
@@ -213,7 +174,7 @@ registerTool("list_torrents", qbtTool(function(a) {
   }
   if (next === null && scanned === 500) next = offset + scanned;
   return {ok:true, torrents:found, keyword:keyword, scanned:scanned, offset:offset, next_offset:next,
-    scan_limit:500, shown:qbtListCard(found)};
+    scan_limit:500};
 }));
 
 registerTool("torrent_details", qbtTool(function(a) {

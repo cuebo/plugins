@@ -13,20 +13,6 @@ function serverStatusNumber(value, label, min, max) {
   return value;
 }
 
-function serverStatusRounded(value) {
-  return String(Math.round(value * 10) / 10);
-}
-
-function serverStatusRate(bytesPerSecond) {
-  if (bytesPerSecond >= 1024 * 1024) return serverStatusRounded(bytesPerSecond / 1048576) + " MB/s";
-  if (bytesPerSecond >= 1024) return serverStatusRounded(bytesPerSecond / 1024) + " KB/s";
-  return serverStatusRounded(bytesPerSecond) + " B/s";
-}
-
-function serverStatusBadge(id, text, accent) {
-  return {id:id,badge:{text:text,appearance:{accent:accent,size:"PLUGIN_COMPONENT_SIZE_COMPACT"}}};
-}
-
 registerTool("show_status", function(raw) {
   var input = JSON.parse(raw || "{}");
   var name = serverStatusText(input.name, "服务器名称", 60);
@@ -49,46 +35,11 @@ registerTool("show_status", function(raw) {
     throw new Error("离线状态不能附带本轮指标");
   }
   if (input.online && [uptime, cores, cpu, memoryTotal, memory, temperature, upload, download, disk, diskTotal].every(function(v) { return v === null; })) {
-    throw new Error("没有可展示的实测指标");
+    throw new Error("缺少实测指标");
   }
 
-  var header = {id:"server-header",stack:{axis:"PLUGIN_LAYOUT_AXIS_HORIZONTAL",spacing:10,children:[
-    {id:"server-icon",icon:{appearance:{accent:"PLUGIN_ACCENT_BLUE",iconSource:{systemName:"server.rack"}}}},
-    {id:"server-identity",stack:{children:[
-      {id:"server-name",text:{text:name,style:"PLUGIN_TEXT_STYLE_TITLE"}},
-      {id:"server-system",text:{text:system || "服务器",style:"PLUGIN_TEXT_STYLE_CAPTION"}}
-    ]}},
-    serverStatusBadge("server-online",input.online ? "● 在线" : "● 离线",input.online ? "PLUGIN_ACCENT_GREEN" : "PLUGIN_ACCENT_RED")
-  ]}};
-  var children = [header];
-
-  var facts = [];
-  if (uptime !== null) {
-    var days = Math.floor(uptime / 86400);
-    var hours = Math.floor(uptime % 86400 / 3600);
-    facts.push(serverStatusBadge("uptime", "运行" + (days ? days + "天" : hours + "小时"), "PLUGIN_ACCENT_GRAY"));
-  }
-  if (cores !== null) facts.push(serverStatusBadge("cores", "核心" + cores + "核", "PLUGIN_ACCENT_GRAY"));
-  if (memoryTotal !== null) facts.push(serverStatusBadge("memory-total", "内存" + serverStatusRounded(memoryTotal) + "G", "PLUGIN_ACCENT_GRAY"));
-  if (temperature !== null) facts.push(serverStatusBadge("temperature", "温度" + serverStatusRounded(temperature) + "°C", "PLUGIN_ACCENT_GRAY"));
-  if (facts.length) children.push({id:"server-facts",stack:{axis:"PLUGIN_LAYOUT_AXIS_HORIZONTAL",spacing:3,children:facts}});
-
-  var metrics = [];
-  if (cpu !== null) metrics.push({id:"cpu-ring",circularProgress:{title:"CPU",progress:cpu / 100,diameter:48,layout:"PLUGIN_LAYOUT_VERTICAL",value:{text:serverStatusRounded(cpu) + "%"},appearance:{accent:"PLUGIN_ACCENT_CYAN"}}});
-  if (memory !== null) metrics.push({id:"memory-ring",circularProgress:{title:"内存",progress:memory / 100,diameter:48,layout:"PLUGIN_LAYOUT_VERTICAL",value:{text:serverStatusRounded(memory) + "%"},appearance:{accent:"PLUGIN_ACCENT_GREEN"}}});
-  if (upload !== null || download !== null) {
-    var networkChildren = [];
-    if (upload !== null) networkChildren.push({id:"network-up",text:{text:"↑ " + serverStatusRate(upload),style:"PLUGIN_TEXT_STYLE_CAPTION",appearance:{accent:"PLUGIN_ACCENT_YELLOW"}}});
-    if (download !== null) networkChildren.push({id:"network-down",text:{text:"↓ " + serverStatusRate(download),style:"PLUGIN_TEXT_STYLE_CAPTION",appearance:{accent:"PLUGIN_ACCENT_BLUE"}}});
-    networkChildren.push({id:"network-title",text:{text:"网络",style:"PLUGIN_TEXT_STYLE_CAPTION",alignment:"PLUGIN_ALIGNMENT_CENTER"}});
-    metrics.push({id:"network-values",stack:{spacing:5,children:networkChildren}});
-  }
-  if (disk !== null) metrics.push({id:"disk-progress",progress:{title:"磁盘",progress:disk / 100,orientation:"PLUGIN_PROGRESS_ORIENTATION_VERTICAL",height:48,value:{text:serverStatusRounded(disk) + "%"},subtitle:diskTotal !== null ? serverStatusRounded(diskTotal) + "G" : "",appearance:{accent:"PLUGIN_ACCENT_GREEN"}}});
-  if (metrics.length) children.push({id:"server-metrics",grid:{columns:Math.min(metrics.length,4),spacing:4,children:metrics}});
-
-  var card = {id:"server" + Date.now().toString(36) + Math.floor(Math.random() * 1000000).toString(36),title:"服务器状态",components:[
-    {id:"server-card",card:{appearance:{accent:"PLUGIN_ACCENT_GRAY",variant:"PLUGIN_COMPONENT_VARIANT_DARK"},children:children}}
-  ]};
-  var response = JSON.parse(host.ui("show", JSON.stringify(card)));
-  return JSON.stringify({shown:response.ok === true,name:name,online:input.online,sampled_at:sampledAt || null});
+  return JSON.stringify({ok:true, name:name, online:input.online, system:system || null,
+    sampled_at:sampledAt || null, uptime_seconds:uptime, cpu_cores:cores, cpu_percent:cpu,
+    memory_total_gb:memoryTotal, memory_percent:memory, temperature_c:temperature,
+    network_upload_bps:upload, network_download_bps:download, disk_percent:disk, disk_total_gb:diskTotal});
 });

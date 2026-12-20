@@ -117,11 +117,9 @@ registerTool("read_new_messages", function () {
   if (next !== null && next !== offset) {
     host.storage("put", "next-update-id", JSON.stringify(next));
   }
-  var cardShown = telegramSafeCard(function () { return telegramMessagesCard(messages); });
   return JSON.stringify({messages: messages, count: messages.length,
     new_join_requests: newJoinRequests,
-    has_more: updates.length === 100 || (messages.length === 30 && i < updates.length - 1),
-    card_shown: cardShown});
+    has_more: updates.length === 100 || (messages.length === 30 && i < updates.length - 1)});
 });
 
 registerCallback("group_selected", function (responseJSON) {
@@ -213,182 +211,6 @@ registerTool("send_message", function (raw) {
     message_id: payload.result.message_id, date: payload.result.date});
 });
 
-function telegramCardText(id, value, style, accent) {
-  var item = {text: String(value), style: style};
-  if (accent) item.appearance = {accent: accent};
-  return {id: id, text: item};
-}
-
-function telegramCardIcon(id, symbol, accent) {
-  return {id: id, icon: {appearance: {accent: accent, iconSource: {systemName: symbol}}}};
-}
-
-function telegramCardBadge(id, value, accent) {
-  return {id: id, badge: {text: String(value), appearance: {
-    accent: accent, size: "PLUGIN_COMPONENT_SIZE_COMPACT"}}};
-}
-
-function telegramCardHeader(id, name, subtitle, badge, symbol, accent) {
-  return {id: id + "-head", stack: {axis: "PLUGIN_LAYOUT_AXIS_HORIZONTAL", spacing: 10, children: [
-    telegramCardIcon(id + "-icon", symbol, accent),
-    {id: id + "-identity", stack: {spacing: 4, children: [
-      telegramCardText(id + "-name", name, "PLUGIN_TEXT_STYLE_TITLE"),
-      telegramCardText(id + "-sub", subtitle, "PLUGIN_TEXT_STYLE_CAPTION")
-    ]}},
-    telegramCardBadge(id + "-badge", badge, accent)
-  ]}};
-}
-
-function telegramCardShow(id, title, children) {
-  try {
-    var card = {id: "telegram" + Date.now().toString(36) + Math.floor(Math.random() * 1000000).toString(36),
-      title: title, components: [{id: id + "-root", card: {
-        appearance: {variant: "PLUGIN_COMPONENT_VARIANT_DARK"}, children: children}}]};
-    var shown = JSON.parse(host.ui("show", JSON.stringify(card)));
-    return shown && shown.ok === true;
-  } catch (_) {
-    // A display failure must never turn a completed Telegram write into a retryable failure.
-    return false;
-  }
-}
-
-function telegramSafeCard(render) {
-  try { return render(); } catch (_) { return false; }
-}
-
-function telegramCardShort(value, limit) {
-  var content = String(value == null ? "" : value).replace(/\s+/g, " ").trim();
-  return content.length > limit ? content.slice(0, limit - 1) + "…" : content;
-}
-
-function telegramCardTime(seconds) {
-  var value = Number(seconds);
-  if (!isFinite(value) || value <= 0) return "时间未知";
-  var date = new Date(value * 1000);
-  if (!isFinite(date.getTime())) return "时间未知";
-  var time = (date.getHours() < 10 ? "0" : "") + date.getHours() + ":" +
-    (date.getMinutes() < 10 ? "0" : "") + date.getMinutes();
-  var today = new Date();
-  return date.toDateString() === today.toDateString() ? "今天 " + time :
-    (date.getMonth() + 1) + "/" + date.getDate() + " " + time;
-}
-
-function telegramMessagesCard(messages) {
-  if (!messages.length) return false;
-  var id = "tg-new", accent = "PLUGIN_ACCENT_BLUE";
-  var firstGroup = String(messages[0].chat_id);
-  var oneGroup = messages.every(function (item) { return String(item.chat_id) === firstGroup; });
-  var groupTitle = oneGroup ? telegramCardShort(messages[0].chat_title || firstGroup, 40) : "多个群组";
-  var recent = messages.slice(-5).reverse();
-  var children = [
-    telegramCardHeader(id, groupTitle, "Telegram · 本次读取", messages.length + " 条新消息",
-      "paperplane.fill", accent),
-    telegramCardText(id + "-desc", "只展示 Bot 此次收到的群组更新，不包含更早历史。",
-      "PLUGIN_TEXT_STYLE_CAPTION"),
-    {id: id + "-list", list: {title: "新消息", appearance: {accent: accent}, items:
-      recent.map(function (message) {
-        var sender = telegramCardShort(message.sender || "未知发送者", 30);
-        var prefix = oneGroup ? "" : telegramCardShort(message.chat_title || message.chat_id, 22) + " · ";
-        return {title: prefix + sender + " · " + telegramCardTime(message.date),
-          subtitle: telegramCardShort(message.text || "[非文字消息]", 140),
-          value: {text: "#" + message.message_id}};
-      })}}
-  ];
-  if (messages.length > recent.length) children.push(telegramCardText(id + "-more",
-    "卡片展示最近 " + recent.length + " 条，完整结果共 " + messages.length + " 条。",
-    "PLUGIN_TEXT_STYLE_CAPTION"));
-  var topic = oneGroup && recent[0].message_thread_id;
-  if (topic) children.push(telegramCardBadge(id + "-topic", "话题 #" + topic, accent));
-  return telegramCardShow(id, "新消息", children);
-}
-
-function telegramGroupCard(info) {
-  var id = "tg-group", accent = "PLUGIN_ACCENT_CYAN";
-  var type = info.type === "supergroup" ? "超级群" : info.type === "group" ? "群组" :
-    (info.type || "类型未知");
-  function metric(key, name, value, symbol) {
-    return {id: id + "-" + key, card: {appearance: {variant: "PLUGIN_COMPONENT_VARIANT_DARK"},
-      children: [{id: id + "-" + key + "-head", stack: {
-        axis: "PLUGIN_LAYOUT_AXIS_HORIZONTAL", spacing: 6, children: [
-          telegramCardIcon(id + "-" + key + "-icon", symbol, accent),
-          telegramCardText(id + "-" + key + "-title", name, "PLUGIN_TEXT_STYLE_CAPTION")
-        ]}}, telegramCardText(id + "-" + key + "-value", value,
-          "PLUGIN_TEXT_STYLE_DISPLAY", accent)]}};
-  }
-  var admins = info.administrators || [];
-  var children = [
-    telegramCardHeader(id, telegramCardShort(info.title || info.chat_id, 42),
-      "Telegram · 群组资料", type, "person.2.fill", accent),
-    telegramCardText(id + "-description", telegramCardShort(info.description || "暂无群组简介", 220),
-      "PLUGIN_TEXT_STYLE_CAPTION"),
-    {id: id + "-stats", grid: {columns: 2, spacing: 7, children: [
-      metric("members", "成员", info.member_count == null ? "暂不可用" :
-        Number(info.member_count).toLocaleString(), "person.3.fill"),
-      metric("admins", "管理员", info.warnings.indexOf("无法读取管理员") >= 0 ? "暂不可用" :
-        String(admins.length) + (info.admin_count_limited ? "+" : ""),
-        "person.crop.circle.badge.checkmark")
-    ]}},
-    {id: id + "-details", descriptionList: {title: "群组信息", items: [
-      {title: "群组 ID", value: {text: info.chat_id}},
-      {title: "群组类型", value: {text: type}}
-    ]}}
-  ];
-  if (admins.length) children.push({id: id + "-admin-list", list: {title: "管理员",
-    appearance: {accent: accent}, items: admins.slice(0, 4).map(function (admin) {
-      return {title: telegramCardShort(admin.username || admin.user_id, 50),
-        subtitle: admin.status === "creator" ? "群主" : "管理员",
-        value: {text: admin.user_id}};
-    })}});
-  children.push(telegramCardText(id + "-note",
-    info.warnings.length ? info.warnings.join(" · ") : "群组资料来自 Telegram 当前查询结果。",
-    "PLUGIN_TEXT_STYLE_CAPTION"));
-  return telegramCardShow(id, "群组资料", children);
-}
-
-function telegramMemberCard(info) {
-  var id = "tg-member", accent = "PLUGIN_ACCENT_CYAN";
-  var status = {creator: "群主", administrator: "管理员", member: "成员",
-    restricted: "受限成员", left: "已退出", kicked: "已移出"}[info.status] || "状态未知";
-  var items = [
-    {title: "用户 ID", value: {text: info.user_id}},
-    {title: "群组 ID", value: {text: info.chat_id}},
-    {title: "身份", value: {text: status}}
-  ];
-  if (typeof info.can_send_messages === "boolean") items.push({title: "发言权限",
-    value: {text: info.can_send_messages ? "允许" : "受限"}});
-  if (info.until_date) items.push({title: "限制到期", value: {text: telegramCardTime(info.until_date)}});
-  return telegramCardShow(id, "成员状态", [
-    telegramCardHeader(id, telegramCardShort(info.username ? "@" + info.username : info.user_id, 40),
-      "Telegram · 成员状态", status, "person.crop.circle", accent),
-    {id: id + "-details", descriptionList: {title: "查询结果", items: items}},
-    telegramCardText(id + "-note", "状态来自 Telegram 当前查询结果。", "PLUGIN_TEXT_STYLE_CAPTION")
-  ]);
-}
-
-function telegramJoinCard(requests) {
-  var id = "tg-join", accent = "PLUGIN_ACCENT_ORANGE";
-  var oneGroup = requests.length > 0 && requests.every(function (item) {
-    return String(item.chat_id) === String(requests[0].chat_id);
-  });
-  var group = oneGroup ? telegramCardShort(requests[0].chat_title || requests[0].chat_id, 35) :
-    "所有群组";
-  var children = [telegramCardHeader(id, "入群申请记录", group + " · 已收到",
-    requests.length + " 条记录", "person.crop.circle.badge.questionmark", accent)];
-  if (requests.length) children.push({id: id + "-list", list: {title: "申请者",
-    appearance: {accent: accent}, items: requests.slice(0, 5).map(function (request) {
-      return {title: telegramCardShort(request.username ? "@" + request.username : request.user_id, 40),
-        subtitle: telegramCardTime(request.date) + " · 申请加入 " +
-          telegramCardShort(request.chat_title || request.chat_id, 32)};
-    })}});
-  else children.push(telegramCardText(id + "-empty", "还没有收到入群申请记录。",
-    "PLUGIN_TEXT_STYLE_CAPTION"));
-  if (requests.length > 5) children.push(telegramCardText(id + "-more",
-    "卡片展示最近 5 条，保存记录共 " + requests.length + " 条。", "PLUGIN_TEXT_STYLE_CAPTION"));
-  children.push(telegramCardText(id + "-note", "这是 Bot 已收到的记录，无法核实申请目前是否仍待处理。",
-    "PLUGIN_TEXT_STYLE_CAPTION"));
-  return telegramCardShow(id, "入群申请记录", children);
-}
-
 function telegramGroupID(value) {
   if (typeof value !== "string" || !/^-[1-9]\d*$/.test(value)) throw new Error("群组 Chat ID 无效");
   return value;
@@ -462,7 +284,7 @@ registerTool("get_group_info", function (raw) { return telegramRun(raw, function
   var count = telegramAPI("getChatMemberCount", {chat_id: chatID});
   var admins = telegramAPI("getChatAdministrators", {chat_id: chatID});
   var info = chat.data || {};
-  var group = {ok: true, chat_id: chatID, title: info.title || "", type: info.type || "",
+  return {ok: true, chat_id: chatID, title: info.title || "", type: info.type || "",
     description: String(info.description || "").slice(0, 1000),
     member_count: count.ok ? count.data : null,
     administrators: admins.ok && Array.isArray(admins.data) ? admins.data.slice(0, 30).map(function (item) {
@@ -470,8 +292,6 @@ registerTool("get_group_info", function (raw) { return telegramRun(raw, function
         (item.user.username || item.user.first_name || "") : "", status: item.status};
     }) : [], admin_count_limited: admins.ok && Array.isArray(admins.data) && admins.data.length > 30,
     warnings: [!count.ok ? "无法读取成员数" : null, !admins.ok ? "无法读取管理员" : null].filter(Boolean)};
-  group.card_shown = telegramSafeCard(function () { return telegramGroupCard(group); });
-  return group;
 }); });
 
 registerTool("get_member_status", function (raw) { return telegramRun(raw, function (args) {
@@ -479,19 +299,16 @@ registerTool("get_member_status", function (raw) { return telegramRun(raw, funct
   var result = telegramAPI("getChatMember", {chat_id: chatID, user_id: userID});
   if (!result.ok) return result;
   var member = result.data || {};
-  var info = {ok: true, chat_id: chatID, user_id: String(userID), status: member.status,
+  return {ok: true, chat_id: chatID, user_id: String(userID), status: member.status,
     username: member.user ? (member.user.username || member.user.first_name || "") : "",
     until_date: member.until_date || null, can_send_messages: member.can_send_messages};
-  info.card_shown = telegramSafeCard(function () { return telegramMemberCard(info); });
-  return info;
 }); });
 
 registerTool("list_join_requests", function () {
   var requests = JSON.parse(host.storage("get", "pending-join-requests"));
   if (!Array.isArray(requests)) requests = [];
   requests = requests.slice().sort(function (a, b) { return Number(b.date || 0) - Number(a.date || 0); }).slice(0, 50);
-  return JSON.stringify({ok: true, requests: requests, current_status_unknown: true,
-    card_shown: telegramSafeCard(function () { return telegramJoinCard(requests); })});
+  return JSON.stringify({ok: true, requests: requests, current_status_unknown: true});
 });
 
 registerTool("reply_message", function (raw) { return telegramRun(raw, function (args) {

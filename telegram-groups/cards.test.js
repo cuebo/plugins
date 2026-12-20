@@ -5,9 +5,8 @@ const vm = require("node:vm");
 const source = fs.readFileSync(__dirname + "/main.js", "utf8");
 const manifest = JSON.parse(fs.readFileSync(__dirname + "/plugin.json", "utf8"));
 const now = Math.floor(Date.now() / 1000);
-const samples = [];
 
-function plugin(responses, failUI = false) {
+function plugin(responses) {
   const tools = {};
   const cards = [];
   const storage = {};
@@ -28,15 +27,7 @@ function plugin(responses, failUI = false) {
       return JSON.stringify({status: 200, body: JSON.stringify({ok: true,
         result: typeof result === "function" ? result(JSON.parse(request.body)) : result})});
     },
-    ui: (action, raw) => {
-      assert.equal(action, "show");
-      if (failUI) throw new Error("UI unavailable");
-      const card = JSON.parse(raw);
-      assert.ok(Buffer.byteLength(raw) < 65536);
-      assert.equal(card.components.length, 1);
-      cards.push(card);
-      return JSON.stringify({ok: true});
-    }
+    ui: (action) => { cards.push(action); return JSON.stringify({ok: true}); }
   };
   vm.runInNewContext(source, {
     host, registerTool: (name, fn) => { tools[name] = fn; },
@@ -46,20 +37,9 @@ function plugin(responses, failUI = false) {
   return {tools, cards, storage, requests};
 }
 
-function assertCard(card, title) {
-  assert.equal(card.title, title);
-  const ids = new Set();
-  function visit(node) {
-    assert.match(node.id, /^[A-Za-z][A-Za-z0-9_-]{0,63}$/);
-    assert.ok(!ids.has(node.id), "duplicate node id " + node.id);
-    ids.add(node.id);
-    for (const value of Object.values(node)) {
-      if (value && typeof value === "object" && Array.isArray(value.children))
-        value.children.forEach(visit);
-    }
-  }
-  card.components.forEach(visit);
-  return JSON.stringify(card);
+function assertDataOnly(app, result) {
+  assert.equal(app.cards.length, 0);
+  assert.ok(!("card_shown" in result));
 }
 
 {
@@ -70,13 +50,9 @@ function assertCard(card, title) {
   const app = plugin({getUpdates: [update(380, "第一条"), update(381, "第二条")]});
   const result = JSON.parse(app.tools.read_new_messages());
   assert.equal(result.count, 2);
-  assert.equal(result.card_shown, true);
+  assertDataOnly(app, result);
   assert.equal(app.storage["next-update-id"], 382);
-  const card = app.cards[0];
-  assert.match(assertCard(card, "新消息"), /第二条/);
-  samples.push(card);
-  assert.equal(card.components[0].card.children[2].list.items.length, 2);
-  assert.doesNotMatch(JSON.stringify(card), /回复需确认/);
+  assert.deepEqual(result.messages.map(message => message.text), ["第一条", "第二条"]);
 }
 
 {
@@ -86,10 +62,9 @@ function assertCard(card, title) {
       {user: {id: 2, username: "mod"}, status: "administrator"}]});
   const result = JSON.parse(app.tools.get_group_info(JSON.stringify({chat_id: "-100123"})));
   assert.equal(result.member_count, 1284);
-  assert.equal(result.card_shown, true);
-  assert.match(assertCard(app.cards[0], "群组资料"), /产品讨论/);
-  samples.push(app.cards[0]);
-  assert.equal(app.cards[0].components[0].card.children[2].grid.children.length, 2);
+  assertDataOnly(app, result);
+  assert.equal(result.title, "产品讨论群");
+  assert.equal(result.administrators.length, 2);
 }
 
 {
@@ -98,9 +73,9 @@ function assertCard(card, title) {
   const result = JSON.parse(app.tools.get_member_status(JSON.stringify({chat_id: "-100123",
     user_id: "10"})));
   assert.equal(result.status, "restricted");
-  assert.equal(result.card_shown, true);
-  assert.match(assertCard(app.cards[0], "成员状态"), /受限成员/);
-  samples.push(app.cards[0]);
+  assertDataOnly(app, result);
+  assert.equal(result.can_send_messages, false);
+  assert.equal(result.username, "newdesigner");
 }
 
 {
@@ -110,18 +85,16 @@ function assertCard(card, title) {
   const result = JSON.parse(app.tools.list_join_requests());
   assert.equal(result.requests.length, 1);
   assert.equal(result.current_status_unknown, true);
-  assert.equal(result.card_shown, true);
-  assert.match(assertCard(app.cards[0], "入群申请记录"), /newdesigner/);
-  assert.doesNotMatch(JSON.stringify(app.cards[0]), /处理前确认|批准或拒绝/);
-  samples.push(app.cards[0]);
+  assertDataOnly(app, result);
+  assert.equal(result.requests[0].username, "newdesigner");
 }
 
 {
-  const app = plugin({getChatMember: {user: {id: 10}, status: "member"}}, true);
+  const app = plugin({getChatMember: {user: {id: 10}, status: "member"}});
   const result = JSON.parse(app.tools.get_member_status(JSON.stringify({chat_id: "-100123",
     user_id: "10"})));
   assert.equal(result.ok, true);
-  assert.equal(result.card_shown, false);
+  assertDataOnly(app, result);
   assert.deepEqual(app.requests, ["getChatMember"]);
 }
 
@@ -143,10 +116,6 @@ function assertCard(card, title) {
   assert.equal(names.length, 17);
   assert.deepEqual(names, manifest.tools.map(item => item.name).sort());
   assert.equal(manifest.tools.filter(item => item.requiresApproval).length, 12);
-  assert.equal(samples.length, 4);
 }
 
-if (process.env.TELEGRAM_CARD_SAMPLES) {
-  fs.writeFileSync(process.env.TELEGRAM_CARD_SAMPLES, JSON.stringify(samples, null, 2));
-}
-console.log("Telegram data cards and management tools tests passed");
+console.log("Telegram data and management tools tests passed");

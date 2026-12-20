@@ -16,9 +16,9 @@ App 读取根目录的 [`index.json`](index.json) 展示可安装插件。索引
 | [`google-sheets/`](google-sheets/) | 读取和编辑表格单元格与结构 | `https://github.com/cuebo/plugins/tree/main/google-sheets` |
 | [`google-tasks/`](google-tasks/) | 查看和管理任务 | `https://github.com/cuebo/plugins/tree/main/google-tasks` |
 | [`google-calendar/`](google-calendar/) | 查询日程和忙闲状态，管理日程 | `https://github.com/cuebo/plugins/tree/main/google-calendar` |
-| [`github/`](github/) | 网页连接 GitHub，展示个人概览、贡献日历，并管理仓库、Issue 和 PR | `https://github.com/cuebo/plugins/tree/main/github` |
+| [`github/`](github/) | 网页连接 GitHub，查询个人概览、贡献日历，并管理仓库、Issue 和 PR | `https://github.com/cuebo/plugins/tree/main/github` |
 | [`qbittorrent/`](qbittorrent/) | 用 API Key 查看下载任务，并确认后添加、暂停、继续、分类和删除任务 | `https://github.com/cuebo/plugins/tree/main/qbittorrent` |
-| [`server-status/`](server-status/) | 展示服务器或 NAS 状态，并查询 Docker 容器卡片 | `https://github.com/cuebo/plugins/tree/main/server-status` |
+| [`server-status/`](server-status/) | 校验服务器或 NAS 指标，查询 Docker 容器状态 | `https://github.com/cuebo/plugins/tree/main/server-status` |
 | [`surge/`](surge/) | 查看并控制本机 iPhone 上的 Surge 出站模式、策略组和模块 | `https://github.com/cuebo/plugins/tree/main/surge` |
 | [`telegram-groups/`](telegram-groups/) | 读取群消息、选群、回复、投票和群管理 | `https://github.com/cuebo/plugins/tree/main/telegram-groups` |
 | [`twitter/`](twitter/) | 免登录读取公开 X 内容；使用开发者令牌搜索并管理账号操作 | `https://github.com/cuebo/plugins/tree/main/twitter` |
@@ -70,4 +70,4 @@ plugins/
 
 ## 服务器管理插件
 
-导入 [`server-status/`](server-status/) 后，把插件添加到已关联运行环境并启用终端能力的 Agent。它可展示服务器或 NAS 状态，也可在用户为 Agent 选定的默认环境中查询 Docker 容器并生成卡片。详见[插件说明](server-status/README.md)。
+导入 [`server-status/`](server-status/) 后，把插件添加到已关联运行环境并启用终端能力的 Agent。它可校验服务器或 NAS 指标，也可在用户为 Agent 选定的默认环境中查询 Docker 容器。详见[插件说明](server-status/README.md)。
