@@ -187,6 +187,22 @@
       "minAppBuild": 458
     },
     {
+      "id": "rss",
+      "name": "RSS 阅读器",
+      "description": "在对话中添加订阅，在这里查看最新文章、摘要和原文。",
+      "localizations": {
+        "en": {
+          "name": "RSS Reader",
+          "description": "Follow RSS and Atom feeds, browse recent stories and open original articles."
+        }
+      },
+      "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/rss.png",
+      "version": "1.0.0",
+      "path": "rss",
+      "toolCount": 4,
+      "networkHosts": []
+    },
+    {
       "id": "search-console",
       "name": "搜索与站点分析",
       "description": "管理 Search Console 站点、搜索表现和站点地图。",

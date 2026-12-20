@@ -39,6 +39,10 @@
     "name": "qBittorrent",
     "description": "View transfer status and torrents with an API key; add and manage torrents with approval."
   },
+  "rss": {
+    "name": "RSS Reader",
+    "description": "Follow RSS and Atom feeds, browse recent stories and open original articles."
+  },
   "search-console": {
     "name": "Search Console",
     "description": "View search performance, URL indexing, and sitemaps."
