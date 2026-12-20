@@ -41,6 +41,15 @@ assert.match(requests.at(-1).url, /audienceLists\/12:query/);
 assert.equal(call("mutate_data", {resource:"recurringAudienceLists", method:"POST", body_json:"{}"}).ok, true);
 assert.equal(call("mutate_data", {resource:"otherResource", method:"POST", body_json:"{}"}).ok, false);
 assert.equal(call("read_admin", {path:"properties/123456/dataStreams"}).ok, true);
+for (const path of ["accounts/987/accessBindings/Ab_c-D=", "properties/123456/accessBindings/Ab_c-D=="]) {
+  assert.equal(call("mutate_admin", {method:"PATCH", path, version:"v1alpha", body_json:'{"roles":["predefinedRoles/admin"]}'}).ok, true);
+  assert.equal(new URL(requests.at(-1).url).pathname, "/v1alpha/" + path);
+}
+for (const path of ["accounts/987/accessBindings/Ab=c", "properties/123456/other/Ab=", "accounts/987/accessBindings/../x", "accounts/987/accessBindings/Ab=?x=1"]) {
+  const count = requests.length;
+  assert.equal(call("read_admin", {path}).ok, false);
+  assert.equal(requests.length, count);
+}
 assert.equal(call("read_admin", {path:"properties/123456/measurementProtocolSecrets"}).ok, false);
 assert.equal(call("mutate_admin", {method:"DELETE", path:"properties/123456"}).ok, false);
 assert.equal(call("mutate_admin", {method:"PATCH", path:"properties/123456", body_json:"{}", query_json:'{"updateMask":"displayName"}'}).ok, true);

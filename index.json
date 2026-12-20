@@ -48,7 +48,7 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/ga4.png",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "path": "ga4",
       "toolCount": 19,
       "networkHosts": [

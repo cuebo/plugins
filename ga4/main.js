@@ -89,7 +89,9 @@ function report(a, kind) {
   return {ok:true, report:compact(result.data, 100)};
 }
 function safeAdminPath(value) {
-  if (typeof value !== "string" || value.length > 300 || !/^(?:accountSummaries|accounts|properties)(?:\/[A-Za-z0-9_.:-]+)*$/.test(value) || value.indexOf("..") >= 0 || /measurementProtocolSecrets/i.test(value)) {
+  var resourcePath = /^(?:accountSummaries|accounts|properties)(?:\/[A-Za-z0-9_.:-]+)*$/;
+  var accessBindingPath = /^(?:accounts|properties)\/[0-9]+\/accessBindings\/[A-Za-z0-9_-]+={0,2}$/;
+  if (typeof value !== "string" || value.length > 300 || !(resourcePath.test(value) || accessBindingPath.test(value)) || value.indexOf("..") >= 0 || /measurementProtocolSecrets/i.test(value)) {
     throw new Error(lang("管理资源路径无效", "Invalid Admin resource path"));
   }
   return value;
