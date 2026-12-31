@@ -111,6 +111,7 @@ registerTool("list_properties", tool(function(a) {
   var size = Number(a.page_size || 50);
   if (!Number.isInteger(size) || size < 1 || size > 200) throw new Error(lang("每页数量须在 1–200 之间", "Page size must be 1–200"));
   var r = request(GA4_ADMIN, "GET", "/v1beta/accountSummaries" + query({pageSize:size, pageToken:pageToken(a.page_token)}));
+  if (r.ok && !a.page_token) { try { cueboGa4Account(r.data); } catch (_) {} }
   return r.ok ? {ok:true, accounts:r.data.accountSummaries || [], next_page_token:r.data.nextPageToken || null} : r;
 }));
 registerTool("get_property", tool(function(a) { var r = request(GA4_ADMIN, "GET", "/v1beta/properties/" + property(a.property_id)); return r.ok ? {ok:true, property:r.data} : r; }));

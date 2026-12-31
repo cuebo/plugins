@@ -2,10 +2,10 @@
   "id": "ga4",
   "name": "Google Analytics 4",
   "description": "通过 Google OAuth 查询 GA4 报表与配置，确认后管理配置和成员权限。",
-  "pe": "GA4 数据只在用户要求时查询。先用 list_properties 确定可访问的属性，再用 metadata 发现该属性的维度和指标。报表请求使用 Google Analytics Data API 的 JSON 格式，必要时用 check_compatibility 检查兼容性。明确日期范围、指标定义和数据延迟；结果可能受阈值、采样与配额影响。不要把估算值说成精确总数。通用资源读取只用于用户明确要求的 GA4 配置，不读取 Measurement Protocol 密钥。写入前说明目标资源、变更字段和影响；App 会逐次请求用户确认。",
-  "version": "1.0.3",
+  "pe": "查看当前可访问的 GA4 账号和属性范围时使用 account_info；该摘要不代表 Google 登录邮箱。GA4 数据只在用户要求时查询。先用 list_properties 确定可访问的属性，再用 metadata 发现该属性的维度和指标。报表请求使用 Google Analytics Data API 的 JSON 格式，必要时用 check_compatibility 检查兼容性。明确日期范围、指标定义和数据延迟；结果可能受阈值、采样与配额影响。不要把估算值说成精确总数。通用资源读取只用于用户明确要求的 GA4 配置，不读取 Measurement Protocol 密钥。写入前说明目标资源、变更字段和影响；App 会逐次请求用户确认。",
+  "version": "1.0.4",
   "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/ga4.png",
-  "files": {"main.js":"main.js"},
+  "files": {"main.js":"main.js", "scripts/00-account-info.js":"", "scripts/account-provider.js":""},
   "networkHosts": ["analyticsdata.googleapis.com", "analyticsadmin.googleapis.com"],
   "oauth": {
     "provider":"ga4",
@@ -30,6 +30,7 @@
     {"id": "account_label", "title": "账号备注（可选，仅用于区分，非验证身份）", "type": "text"}
   ],
   "tools":[
+    {"name":"account_info","displayName":{"zh-Hans":"读取 GA4 账号信息","en":"Read GA4 account information"},"description":"只读读取当前授权可访问的 GA4 分析账号和属性，更新账号摘要；不代表 Google 登录邮箱，不增加授权范围。","parameters":{}},
     {"name":"list_properties","displayName":{"zh-Hans":"列出分析属性","en":"List Analytics properties"},"description":"列出当前 Google 账号可访问的 GA4 账号和属性，返回属性 ID 与下一页令牌。","parameters":{"page_size":{"type":"number"},"page_token":{"type":"string"}}},
     {"name":"get_property","displayName":{"zh-Hans":"查看属性配置","en":"Get property"},"description":"读取 GA4 属性的名称、时区、币种和配置。","parameters":{"property_id":{"type":"string"}}},
     {"name":"list_streams","displayName":{"zh-Hans":"列出数据流","en":"List data streams"},"description":"列出属性的数据流及其平台信息。","parameters":{"property_id":{"type":"string"},"page_token":{"type":"string"}}},
@@ -54,8 +55,9 @@
     "en": {
       "name": "Google Analytics 4",
       "description": "Query GA4 reports and manage Analytics configuration with approval through Google OAuth.",
-      "pe": "Query Analytics only when asked. List accessible properties first and discover metrics with metadata. State dates and limitations. Explain the target and effect before any configuration change; the App asks approval for every mutation."
+      "pe": "Use account_info to read accessible GA4 accounts and properties; this is not the Google sign-in identity. Query Analytics only when asked. List accessible properties first and discover metrics with metadata. State dates and limitations. Explain the target and effect before any configuration change; the App asks approval for every mutation."
     }
   },
-  "accountInfo": {"configFields": {"displayName": "account_label", "workspace": "property_id"}}
+  "accountInfo": {"storageKey":"cuebo_account_info", "configFields": {"displayName": "account_label", "workspace": "property_id"}},
+  "onConfigSaved":"cuebo_account_info_saved"
 }

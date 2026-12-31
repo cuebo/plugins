@@ -8,8 +8,8 @@
   {
     "id": "ga4",
     "from": "1.0.2",
-    "to": "1.0.3",
-    "mode": "public configuration note"
+    "to": "1.0.4",
+    "mode": "GA4 resource access summary"
   },
   {
     "id": "github",

@@ -48,9 +48,9 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/ga4.png",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "path": "ga4",
-      "toolCount": 19,
+      "toolCount": 20,
       "networkHosts": [
         "analyticsdata.googleapis.com",
         "analyticsadmin.googleapis.com"

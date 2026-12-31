@@ -19,7 +19,7 @@ const context = {
     }
   }
 };
-vm.runInNewContext(fs.readFileSync(__dirname + "/main.js", "utf8"), context);
+vm.runInNewContext(require("../scripts/test-plugin-source.cjs")(__dirname), context);
 assert.equal(Object.keys(tools).length, manifest.tools.length);
 for (const spec of manifest.tools) assert.equal(typeof tools[spec.name], "function", spec.name);
 assert.equal(manifest.tools.find(spec => spec.name === "mutate_admin").requiresApproval, true);

@@ -23,10 +23,11 @@ host.storage("put", "cuebo_account_info", JSON.stringify({
 |---|---|---|
 | 当前身份查询 | GitHub、Notion、Cloudflare、Telegram 群消息、V2EX、X、Google 日历 | 当前授权主体的只读 API；不把其他用户的资料当作绑定账号 |
 | 服务实例信息 | qBittorrent、Surge | 已验证请求所使用的连接目标；明确标为服务实例，不虚构个人账号 |
-| 可选公开备注 | GA4、Search Console、Google Docs、Google Sheets、Google Tasks | 新增可选 `account_label`；新 App 标注“来自配置，尚未验证”，不扩大现有 OAuth scope |
+| 分析资源范围 | GA4 | `accountSummaries.list` 返回的可访问分析账号与属性；不是 Google 登录邮箱 |
+| 可选公开备注 | Search Console、Google Docs、Google Sheets、Google Tasks | 新增可选 `account_label`；新 App 标注“来自配置，尚未验证”，不扩大现有 OAuth scope |
 | 无需账号适配 | 基础卡片、RSS、服务器状态 | 不新增账号、权限或虚构身份 |
 
-前两类增加只读 `account_info` 工具，并在配置保存回调中尝试刷新。
+前三类增加只读 `account_info` 工具，并在下次工具调用收到配置保存通知时尝试刷新。
 账号 API 不可用或摘要存储失败不会改变原工具结果，不会导致配置保存失败。
 原有“当前用户”资料查询也会同步摘要；查询任意其他用户不会覆盖它。
 普通工具不会为展示账号额外调用身份 API。已有配置升级后，可调用
@@ -35,6 +36,24 @@ host.storage("put", "cuebo_account_info", JSON.stringify({
 Notion 展示的可能是集成机器人及其工作区；Telegram 展示的是 Bot 身份，
 不是机器人的管理员个人账号。Cloudflare 配置了 Account ID 时查询该账号，
 未配置时才尝试读取当前用户，不擅自选择可访问账号列表的第一项。
+
+## GA4 自动摘要（1.0.4）
+
+1.0.3 只映射可选账号备注与默认属性；两者为空时不会产生账号信息。
+1.0.4 增加只读 `account_info`，通过现有 Analytics 权限读取可访问的分析账号和属性，
+不增加 OAuth scope、网络域名或必填配置。配置保存通知在下次工具调用时尝试读取；正常调用
+`list_properties` 第一页也会同步摘要，不额外发起网络请求。
+
+如果默认属性匹配返回资源，展示对应的分析账号与属性；没有明确目标且返回多个账号时，
+展示可访问账号列表，不擅自把第一个账号当成唯一绑定账号。分页结果会明确标注范围；
+后续页不会覆盖第一阶段的摘要。没有可访问资源时展示该结果，区别于未提供元数据。
+
+这些是 GA4 分析资源，不是 Google 登录身份，绝不从资源名称或访问列表猜测登录邮箱。
+新增工具与摘要存储兼容旧宿主；读取失败不影响报表和其他原有工具。
+
+从 App 1.7（723）起，进入 Agent 的插件授权/配置页或对话中的插件详情页，
+若配置完整且没有有效摘要，会通过统一的只读工具主动读取；也可手动刷新。
+旧版 App 仍可使用原工具，或让 Agent 调用 `account_info` 生成摘要。
 
 ## 声明公开配置映射
 
@@ -76,3 +95,5 @@ python3 scripts/generate-index.py --check
 - [Cloudflare 当前用户](https://developers.cloudflare.com/api/user/methods/get/)、[指定 Account](https://developers.cloudflare.com/api/accounts/methods/get/)
 - [Google Calendar 主日历标识](https://developers.google.com/workspace/calendar/api/v3/reference/calendarList)
 - [Telegram getMe](https://core.telegram.org/bots/api#getme)
+
+- [GA4 可访问账号摘要与现有授权范围](https://developers.google.com/analytics/devguides/config/admin/v1/rest/v1beta/accountSummaries/list)

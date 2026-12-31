@@ -11,6 +11,7 @@ const baseline = JSON.parse(readFileSync(new URL('account-info/legacy-contracts.
 const read = id => JSON.parse(readFileSync(new URL(id + '/plugin.json', root)));
 const secret = 'PRIVATE_TEST_CREDENTIAL';
 const fixtures = {
+  ga4: {response:{accountSummaries:[{account:"accounts/123",displayName:"Product analytics",access_token:secret}]},field:"accountID",expected:"accounts/123"},
   github: {response:{id:123,login:'current-user',name:'Current User',email:'current@example.com',access_token:secret}, field:'username', expected:'current-user'},
   notion: {response:{id:'bot-id',type:'bot',name:'Workspace integration',bot:{workspace_name:'Product',owner:{type:'user',user:{person:{email:'owner@example.com'}}}},access_token:secret}, field:'workspace', expected:'Product'},
   cloudflare: {response:{success:true,result:{id:'a'.repeat(32),name:'Cloud account',access_token:secret}}, field:'workspace', expected:'Cloud account'},
@@ -104,7 +105,7 @@ test('shared metadata helper bounds payloads and rejects credential fields',()=>
   const info=f.context.cueboAccountInfo.publish({username:'current',token:secret,fields});
   const raw=f.kv.get('cuebo_account_info');assert.ok(Buffer.byteLength(raw,'utf8')<=16384);assert.ok(!raw.includes(secret));assert.equal(info.username,'current');
 });
-test('Google identity-unavailable APIs use optional configuration notes without extra scopes',()=>{
+test('Google optional notes preserve existing authorization scopes',()=>{
   for(const id of ['google-docs','google-sheets','google-tasks','ga4','search-console']) {
     const manifest=read(id);assert.equal(manifest.accountInfo.configFields.displayName,'account_label');
     assert.equal(manifest.config.find(f=>f.id==='account_label').type,'text');assert.ok(!manifest.config.find(f=>f.id==='account_label').required);
