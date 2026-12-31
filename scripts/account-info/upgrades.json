@@ -2,8 +2,8 @@
   {
     "id": "cloudflare",
     "from": "1.1.0",
-    "to": "1.1.1",
-    "mode": "service identity"
+    "to": "1.1.2",
+    "mode": "profile or authorized resource account summary"
   },
   {
     "id": "ga4",

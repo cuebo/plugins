@@ -30,7 +30,7 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/cloudflare.png",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "path": "cloudflare",
       "toolCount": 12,
       "networkHosts": [

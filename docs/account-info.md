@@ -37,6 +37,23 @@ Notion 展示的可能是集成机器人及其工作区；Telegram 展示的是 
 不是机器人的管理员个人账号。Cloudflare 配置了 Account ID 时查询该账号，
 未配置时才尝试读取当前用户，不擅自选择可访问账号列表的第一项。
 
+## Cloudflare 权限受限时的摘要（1.1.2）
+
+1.1.1 没填 Account ID 时只查询 `/user`；已有的域名/DNS/Pages 授权可能没有
+用户资料读取权限，因此连接有效但摘要读取失败。
+
+1.1.2 保留个人资料和指定账户详情查询，在这些接口因权限或令牌类型被拒绝时，
+继续用已有 `zone.read` 权限读取域名返回的账户 ID 与名称；配置了 Account ID 时
+按该 ID 过滤，绝不改选其他账户。未指定目标且可访问多个账户时展示列表，
+分页结果标明范围，不把第一页的唯一账户认定为全部授权范围。
+
+已配置 Account ID 且只有 Pages 可读时，可展示通过 Pages API 访问确认的账户 ID，
+不会编造账户名称或登录邮箱。完全读不到公开资料时仍明确返回不可用。
+账户资料、域名账户、Pages 账户分别标明来源；域名/Pages 信息不等同登录身份。
+
+授权 scope、网络域名、必填配置、原工具接口与最低 App 版本均不改变。
+App 1.7（723）已有通用展示和刷新能力，更新插件后进入授权页点击刷新即可。
+
 ## GA4 自动摘要（1.0.4）
 
 1.0.3 只映射可选账号备注与默认属性；两者为空时不会产生账号信息。
@@ -97,3 +114,5 @@ python3 scripts/generate-index.py --check
 - [Telegram getMe](https://core.telegram.org/bots/api#getme)
 
 - [GA4 可访问账号摘要与现有授权范围](https://developers.google.com/analytics/devguides/config/admin/v1/rest/v1beta/accountSummaries/list)
+
+- [Cloudflare 域名返回的账户资料](https://developers.cloudflare.com/api/zones/methods/list/)
