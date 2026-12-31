@@ -3,7 +3,7 @@
   "name": "Google Analytics 4",
   "description": "通过 Google OAuth 查询 GA4 报表与配置，确认后管理配置和成员权限。",
   "pe": "GA4 数据只在用户要求时查询。先用 list_properties 确定可访问的属性，再用 metadata 发现该属性的维度和指标。报表请求使用 Google Analytics Data API 的 JSON 格式，必要时用 check_compatibility 检查兼容性。明确日期范围、指标定义和数据延迟；结果可能受阈值、采样与配额影响。不要把估算值说成精确总数。通用资源读取只用于用户明确要求的 GA4 配置，不读取 Measurement Protocol 密钥。写入前说明目标资源、变更字段和影响；App 会逐次请求用户确认。",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/ga4.png",
   "files": {"main.js":"main.js"},
   "networkHosts": ["analyticsdata.googleapis.com", "analyticsadmin.googleapis.com"],
@@ -26,7 +26,8 @@
   },
   "config":[
     {"id":"token","title":"Google Analytics 授权令牌","type":"secret","required":true},
-    {"id":"property_id","title":"默认 GA4 属性 ID（可选）","type":"text","required":false}
+    {"id":"property_id","title":"默认 GA4 属性 ID（可选）","type":"text","required":false},
+    {"id": "account_label", "title": "账号备注（可选，仅用于区分，非验证身份）", "type": "text"}
   ],
   "tools":[
     {"name":"list_properties","displayName":{"zh-Hans":"列出分析属性","en":"List Analytics properties"},"description":"列出当前 Google 账号可访问的 GA4 账号和属性，返回属性 ID 与下一页令牌。","parameters":{"page_size":{"type":"number"},"page_token":{"type":"string"}}},
@@ -49,5 +50,12 @@
     {"name":"mutate_data","displayName":{"zh-Hans":"管理高级分析任务","en":"Manage advanced Analytics tasks"},"description":"确认后创建、修改或删除受众导出、定期受众列表或异步报表任务；resource 为相对路径，body_json 为对应 Google API 请求体。","requiresApproval":true,"parameters":{"property_id":{"type":"string"},"resource":{"type":"string","required":true},"method":{"type":"string","required":true},"version":{"type":"string"},"body_json":{"type":"string"}}},
     {"name":"mutate_admin","displayName":{"zh-Hans":"修改分析配置","en":"Change Analytics config"},"description":"经用户批准后调用 GA4 Admin API 的 POST、PATCH、PUT 或 DELETE，管理属性、数据流、自定义定义、关联和成员权限；path 为相对资源路径，body_json 为 Google API JSON。高风险操作须先说明目标和影响。","requiresApproval":true,"parameters":{"method":{"type":"string","required":true},"path":{"type":"string","required":true},"version":{"type":"string"},"body_json":{"type":"string"},"query_json":{"type":"string"}}}
   ],
-  "localizations":{"en":{"name":"Google Analytics 4","description":"Query GA4 reports and manage Analytics configuration with approval through Google OAuth.","pe":"Query Analytics only when asked. List accessible properties first and discover metrics with metadata. State dates and limitations. Explain the target and effect before any configuration change; the App asks approval for every mutation."}}
+  "localizations":{
+    "en": {
+      "name": "Google Analytics 4",
+      "description": "Query GA4 reports and manage Analytics configuration with approval through Google OAuth.",
+      "pe": "Query Analytics only when asked. List accessible properties first and discover metrics with metadata. State dates and limitations. Explain the target and effect before any configuration change; the App asks approval for every mutation."
+    }
+  },
+  "accountInfo": {"configFields": {"displayName": "account_label", "workspace": "property_id"}}
 }

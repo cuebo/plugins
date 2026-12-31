@@ -2,14 +2,13 @@
   "id": "google-calendar",
   "name": "Google 日历",
   "description": "查看日程和忙闲状态，确认后创建或修改日程。",
-  "pe": "仅按用户要求使用 Google Calendar。写入或删除前说明目标和影响，App 会逐次请求批准。遇到权限不足或配额限制要如实说明。",
-  "version": "1.0.1",
+  "pe": "仅按用户要求使用 Google Calendar。写入或删除前说明目标和影响，App 会逐次请求批准。遇到权限不足或配额限制要如实说明。 查看当前绑定账号或服务实例时用 account_info；它只读取公开身份摘要，不增加授权范围。",
+  "version": "1.0.2",
   "minAppVersion": "1.1",
   "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/google-calendar.png",
   "files": {
     "main.js": "main.js",
-    "scripts/google-api.js": "scripts/google-api.js"
-  },
+    "scripts/google-api.js": "scripts/google-api.js", "scripts/00-account-info.js": "", "scripts/account-provider.js": ""},
   "networkHosts": [
     "www.googleapis.com"
   ],
@@ -198,13 +197,19 @@
           "type": "boolean"
         }
       }
-    }
+    },
+    {"name": "account_info", "description": "只读查询当前授权账号或已绑定服务实例的公开摘要；不会返回令牌、密钥或其他用户的资料", "parameters": {}}
   ],
   "localizations": {
     "en": {
       "name": "Google Calendar",
       "description": "Read calendars and events; change events with approval.",
-      "pe": "Use Google Calendar only as requested. Explain the target and impact before writing or deleting; the app asks for approval for each write."
+      "pe": "Use Google Calendar only as requested. Explain the target and impact before writing or deleting; the app asks for approval for each write. Use account_info to inspect the currently bound account or service instance without exposing credentials.",
+      "toolDescriptions": {
+        "account_info": "Read the public identity of the currently authorized account or bound service instance."
+      }
     }
-  }
+  },
+  "accountInfo": {"storageKey": "cuebo_account_info"},
+  "onConfigSaved": "cuebo_account_info_saved"
 }

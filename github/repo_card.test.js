@@ -2,7 +2,7 @@ const assert = require("assert");
 const fs = require("fs");
 const vm = require("vm");
 
-const script = fs.readFileSync(__dirname + "/main.js", "utf8");
+const script = require("../scripts/test-plugin-source.cjs")(__dirname);
 
 function run(options = {}) {
   const calls = [];

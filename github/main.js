@@ -82,6 +82,10 @@ function profileGraphQL(query, variables) {
     return {ok:false,status:response.status,error:githubError(response, body.errors && body.errors[0] && body.errors[0].message ||
       body.message || "GitHub 数据查询失败")};
   }
+  try {
+    var self = body.data && body.data.viewer;
+    if (self && self.login && typeof cueboAccountInfo === "object") cueboAccountInfo.publish({username:self.login, displayName:self.name, accountID:self.id});
+  } catch (_) {}
   return {ok:true,data:body.data};
 }
 

@@ -61,7 +61,7 @@ const host = {
   },
   ui: () => { cardCalls++; },
 };
-vm.runInNewContext(fs.readFileSync(__dirname + "/main.js", "utf8"), {
+vm.runInNewContext(require("../scripts/test-plugin-source.cjs")(__dirname), {
   host,
   registerTool: (name, run) => { tools[name] = run; },
   JSON, Date, Math, Number, Object, String, isFinite,

@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 
-const source = fs.readFileSync(__dirname + "/main.js", "utf8");
+const source = require("../scripts/test-plugin-source.cjs")(__dirname);
 const manifest = JSON.parse(fs.readFileSync(__dirname + "/plugin.json", "utf8"));
 const now = Math.floor(Date.now() / 1000);
 
@@ -113,7 +113,7 @@ function assertDataOnly(app, result) {
 {
   const app = plugin({});
   const names = Object.keys(app.tools).sort();
-  assert.equal(names.length, 17);
+  assert.equal(names.length, 18);
   assert.deepEqual(names, manifest.tools.map(item => item.name).sort());
   assert.equal(manifest.tools.filter(item => item.requiresApproval).length, 12);
 }

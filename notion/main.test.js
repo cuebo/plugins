@@ -30,10 +30,10 @@ const context = {
     }
   }
 };
-vm.runInNewContext(fs.readFileSync(new URL("./main.js", `file://${__dirname}/`), "utf8"), context);
+vm.runInNewContext(require("../scripts/test-plugin-source.cjs")(__dirname), context);
 const call = (name, args) => JSON.parse(tools[name](JSON.stringify(args)));
 const ids = Object.keys(tools).sort();
-assert.deepEqual(ids, ["append_page_text","create_page","list_block_children","query_data_source","read_page","search"]);
+assert.deepEqual(ids, ["account_info", "append_page_text","create_page","list_block_children","query_data_source","read_page","search"]);
 assert.equal(call("search", {query:"计划"}).items[0].title, "计划");
 assert.equal(call("search", {query:"计划"}).search_scope, "title_only");
 assert.equal(requests.at(-1).headers["Notion-Version"], "2026-03-11");

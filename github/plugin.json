@@ -3,11 +3,10 @@
   "name": "GitHub",
   "description": "查看个人概览、贡献日历和仓库活动，管理 Issue 与 Pull Request。",
   "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/github.png",
-  "pe": "个人概览和贡献用 profile_card，仓库概览和活跃度用 repo_card。仅在需要逐日数据时传 include_daily=true。用户给出 owner/repo 或 GitHub 仓库链接时据此填写 owner 和 repo；目标不明确时先用 plugin_github_repos 查找，不猜仓库名。用户只要求列出仓库时调用 plugin_github_repos。Issue 和 Pull Request 查询用对应读取工具，写操作仅在用户要求时执行并遵守 App 确认。只使用实测数据，不泄漏令牌。",
-  "version": "1.4.6",
+  "pe": "个人概览和贡献用 profile_card，仓库概览和活跃度用 repo_card。仅在需要逐日数据时传 include_daily=true。用户给出 owner/repo 或 GitHub 仓库链接时据此填写 owner 和 repo；目标不明确时先用 plugin_github_repos 查找，不猜仓库名。用户只要求列出仓库时调用 plugin_github_repos。Issue 和 Pull Request 查询用对应读取工具，写操作仅在用户要求时执行并遵守 App 确认。只使用实测数据，不泄漏令牌。 查看当前绑定账号或服务实例时用 account_info；它只读取公开身份摘要，不增加授权范围。",
+  "version": "1.4.7",
   "files": {
-    "main.js": ""
-  },
+    "main.js": "", "scripts/00-account-info.js": "", "scripts/account-provider.js": ""},
   "networkHosts": [
     "api.github.com"
   ],
@@ -298,6 +297,9 @@
           "description": "merge、squash 或 rebase；默认 merge。"
         }
       }
-    }
-  ]
+    },
+    {"name": "account_info", "description": "只读查询当前授权账号或已绑定服务实例的公开摘要；不会返回令牌、密钥或其他用户的资料", "parameters": {}}
+  ],
+  "accountInfo": {"storageKey": "cuebo_account_info"},
+  "onConfigSaved": "cuebo_account_info_saved"
 }

@@ -3,9 +3,9 @@
   "name": "Notion",
   "description": "查找和阅读已授权的 Notion 页面、数据源，并在确认后创建页面或追加内容。",
   "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/notion.png",
-  "pe": "Notion 插件已挂载。只查询用户授权给此连接的页面和数据源。先用 search 找到准确 ID；search 只按标题匹配，不支持正文全文搜索。读取内容用 read_page 或 list_block_children；数据源条目用 query_data_source。用户明确要求写入时，先确认目标页面，再调用 create_page 或 append_page_text，App 会要求用户确认。不得猜测未授权页面、声称已搜索全部工作区，或输出令牌。",
-  "version": "1.0.0",
-  "files": {"main.js": "main.js"},
+  "pe": "Notion 插件已挂载。只查询用户授权给此连接的页面和数据源。先用 search 找到准确 ID；search 只按标题匹配，不支持正文全文搜索。读取内容用 read_page 或 list_block_children；数据源条目用 query_data_source。用户明确要求写入时，先确认目标页面，再调用 create_page 或 append_page_text，App 会要求用户确认。不得猜测未授权页面、声称已搜索全部工作区，或输出令牌。 查看当前绑定账号或服务实例时用 account_info；它只读取公开身份摘要，不增加授权范围。",
+  "version": "1.0.1",
+  "files": {"main.js": "main.js", "scripts/00-account-info.js": "", "scripts/account-provider.js": ""},
   "networkHosts": ["api.notion.com"],
   "oauth": {
     "provider": "notion",
@@ -45,21 +45,25 @@
     {"name": "append_page_text", "description": "向已授权页面末尾追加一段正文；执行前需确认。", "requiresApproval": true, "parameters": {
       "page_id": {"type": "string", "description": "目标页面 ID，先查询确认。", "required": true},
       "text": {"type": "string", "description": "要追加的正文。", "required": true}
-    }}
+    }},
+    {"name": "account_info", "description": "只读查询当前授权账号或已绑定服务实例的公开摘要；不会返回令牌、密钥或其他用户的资料", "parameters": {}}
   ],
   "localizations": {
     "en": {
       "name": "Notion",
       "description": "Find and read connected Notion pages and data sources, then create or append content with approval.",
-      "pe": "Use this plugin only for pages and data sources selected during Notion authorization. Discover IDs before reading or writing. Search matches titles, not page body text. Call write tools only on the user's request; the App confirms each change. Never expose credentials or claim full-workspace access.",
+      "pe": "Use this plugin only for pages and data sources selected during Notion authorization. Discover IDs before reading or writing. Search matches titles, not page body text. Call write tools only on the user's request; the App confirms each change. Never expose credentials or claim full-workspace access. Use account_info to inspect the currently bound account or service instance without exposing credentials.",
       "toolDescriptions": {
         "search": "Find connected pages and data sources by title, or list recently edited content.",
         "read_page": "Read a page's properties and first page of content blocks.",
         "list_block_children": "Read and paginate child blocks of a page or block.",
         "query_data_source": "List entries and common properties in a connected data source.",
         "create_page": "Create a child page under a verified page after approval.",
-        "append_page_text": "Append text to a verified page after approval."
+        "append_page_text": "Append text to a verified page after approval.",
+        "account_info": "Read the public identity of the currently authorized account or bound service instance."
       }
     }
-  }
+  },
+  "accountInfo": {"storageKey": "cuebo_account_info"},
+  "onConfigSaved": "cuebo_account_info_saved"
 }

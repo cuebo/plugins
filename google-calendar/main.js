@@ -15,6 +15,7 @@ function eventBody(raw) {
 }
 registerTool("list_calendars", g.tool(function (a) {
   var r = g.request(BASE, "GET", "/users/me/calendarList", {maxResults:g.number(a.limit, 100, 1, 250), pageToken:g.page(a.page_token)});
+  try { if (r.ok && typeof cueboCalendarAccount === "function") cueboCalendarAccount(r.data); } catch (_) {}
   return r.ok ? {ok:true, calendars:r.data.items || [], next_page_token:r.data.nextPageToken || null} : r;
 }));
 registerTool("list_events", g.tool(function (a) {

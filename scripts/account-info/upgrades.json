@@ -1,0 +1,86 @@
+[
+  {
+    "id": "cloudflare",
+    "from": "1.1.0",
+    "to": "1.1.1",
+    "mode": "service identity"
+  },
+  {
+    "id": "ga4",
+    "from": "1.0.2",
+    "to": "1.0.3",
+    "mode": "public configuration note"
+  },
+  {
+    "id": "github",
+    "from": "1.4.6",
+    "to": "1.4.7",
+    "mode": "service identity"
+  },
+  {
+    "id": "google-calendar",
+    "from": "1.0.1",
+    "to": "1.0.2",
+    "mode": "service identity"
+  },
+  {
+    "id": "google-docs",
+    "from": "1.0.1",
+    "to": "1.0.2",
+    "mode": "public configuration note"
+  },
+  {
+    "id": "google-sheets",
+    "from": "1.0.1",
+    "to": "1.0.2",
+    "mode": "public configuration note"
+  },
+  {
+    "id": "google-tasks",
+    "from": "1.0.1",
+    "to": "1.0.2",
+    "mode": "public configuration note"
+  },
+  {
+    "id": "notion",
+    "from": "1.0.0",
+    "to": "1.0.1",
+    "mode": "service identity"
+  },
+  {
+    "id": "qbittorrent",
+    "from": "1.0.2",
+    "to": "1.0.3",
+    "mode": "service identity"
+  },
+  {
+    "id": "search-console",
+    "from": "1.0.1",
+    "to": "1.0.2",
+    "mode": "public configuration note"
+  },
+  {
+    "id": "surge",
+    "from": "1.0.0",
+    "to": "1.0.1",
+    "mode": "service identity"
+  },
+  {
+    "id": "telegram-groups",
+    "from": "1.5.2",
+    "to": "1.5.3",
+    "mode": "service identity"
+  },
+  {
+    "id": "twitter",
+    "from": "1.0.1",
+    "to": "1.0.2",
+    "mode": "service identity"
+  },
+  {
+    "id": "v2ex",
+    "from": "1.0.1",
+    "to": "1.0.2",
+    "mode": "service identity"
+  }
+]

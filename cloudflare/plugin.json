@@ -3,9 +3,9 @@
   "name": "Cloudflare",
   "description": "查看域名、流量、DNS、Workers 与 Pages，并由 Agent 安全管理常用操作。",
   "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/cloudflare.png",
-  "pe": "Cloudflare 插件已挂载。涉及用户 Cloudflare 域名、流量、DNS 或 Workers/Pages 部署时，直接用本插件查询真实数据，并用文字说明结果。查询域名概览可用 zone_overview；目标不明确时先列出 zones 或 pages_projects，不猜 Zone、记录或部署 ID。写操作只在用户要求时调用，App 会确认；DNS 修改和删除先用 dns_records 确认目标记录，缓存只清指定 URL，Pages 仅重试失败部署。权限不足或数据缺失时明确说明，不编造指标或部署结果，不输出令牌。",
-  "version": "1.1.0",
-  "files": {"main.js": "main.js"},
+  "pe": "Cloudflare 插件已挂载。涉及用户 Cloudflare 域名、流量、DNS 或 Workers/Pages 部署时，直接用本插件查询真实数据，并用文字说明结果。查询域名概览可用 zone_overview；目标不明确时先列出 zones 或 pages_projects，不猜 Zone、记录或部署 ID。写操作只在用户要求时调用，App 会确认；DNS 修改和删除先用 dns_records 确认目标记录，缓存只清指定 URL，Pages 仅重试失败部署。权限不足或数据缺失时明确说明，不编造指标或部署结果，不输出令牌。 查看当前绑定账号或服务实例时用 account_info；它只读取公开身份摘要，不增加授权范围。",
+  "version": "1.1.1",
+  "files": {"main.js": "main.js", "scripts/00-account-info.js": "", "scripts/account-provider.js": ""},
   "networkHosts": ["api.cloudflare.com"],
   "oauth": {
     "provider": "cloudflare",
@@ -76,13 +76,14 @@
       "account_id": {"type": "string", "description": "可选账户 ID。"},
       "project_name": {"type": "string", "description": "Pages 项目名。", "required": true},
       "deployment_id": {"type": "string", "description": "失败部署的完整 UUID。", "required": true}
-    }}
+    }},
+    {"name": "account_info", "description": "只读查询当前授权账号或已绑定服务实例的公开摘要；不会返回令牌、密钥或其他用户的资料", "parameters": {}}
   ],
   "localizations": {
     "en": {
       "name": "Cloudflare",
       "description": "Explore zones, traffic, DNS, Workers and Pages, with controlled Agent actions.",
-      "pe": "Use this plugin for real Cloudflare zone, traffic, DNS, Worker and Pages data, and explain results in text. Use zone_overview for a zone summary. Discover target IDs before modifying anything. Only use write tools when the user requests a change; the App confirms each operation. Report permission errors and unavailable data plainly. Never expose the API token.",
+      "pe": "Use this plugin for real Cloudflare zone, traffic, DNS, Worker and Pages data, and explain results in text. Use zone_overview for a zone summary. Discover target IDs before modifying anything. Only use write tools when the user requests a change; the App confirms each operation. Report permission errors and unavailable data plainly. Never expose the API token. Use account_info to inspect the currently bound account or service instance without exposing credentials.",
       "toolDescriptions": {
         "zones": "List zones, their status, and account details.",
         "zone_overview": "Return zone status, 24-hour traffic and hourly trends as data.",
@@ -94,8 +95,11 @@
         "update_dns_record": "Update a verified DNS record after approval.",
         "delete_dns_record": "Delete a verified DNS record after approval.",
         "purge_cache_urls": "Purge selected URLs in a zone after approval.",
-        "retry_pages_deployment": "Retry a failed Pages deployment after approval."
+        "retry_pages_deployment": "Retry a failed Pages deployment after approval.",
+        "account_info": "Read the public identity of the currently authorized account or bound service instance."
       }
     }
-  }
+  },
+  "accountInfo": {"storageKey": "cuebo_account_info", "configFields": {"accountID": "account_id"}},
+  "onConfigSaved": "cuebo_account_info_saved"
 }

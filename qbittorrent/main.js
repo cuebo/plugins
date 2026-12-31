@@ -78,6 +78,7 @@ function qbtRequest(method, path, body, contentType) {
     if (response.status === 401 || response.status === 403) detail = "API Key 无效、权限不足或 Web UI 拒绝访问";
     throw new Error("qBittorrent 请求失败 (" + response.status + ")" + (detail ? ": " + String(detail).slice(0, 140) : ""));
   }
+  try { if (typeof cueboQbtAccount === "function") cueboQbtAccount(config); } catch (_) {}
   return {status:response.status, data:payload, body:raw};
 }
 

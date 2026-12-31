@@ -39,17 +39,17 @@ const host = {
     return JSON.stringify({status: request.method === "POST" ? 201 : 200, body: JSON.stringify(body)});
   },
 };
-vm.runInNewContext(fs.readFileSync(__dirname + "/main.js", "utf8"), {
+vm.runInNewContext(require("../scripts/test-plugin-source.cjs")(__dirname), {
   host, registerTool: (name, fn) => { functions[name] = fn; },
   JSON, Number, Object, String, Array, Math, encodeURIComponent,
 });
 const invoke = (name, args = {}) => JSON.parse(functions[name](JSON.stringify(args)));
 const last = () => requests.at(-1);
 
-assert.equal(manifest.tools.length, 16);
+assert.equal(manifest.tools.length, 17);
 assert.deepEqual(manifest.tools.map(t => t.name).sort(), Object.keys(functions).sort());
 assert.deepEqual(manifest.networkHosts, ["api.fxtwitter.com", "api.x.com"]);
-for (const entry of manifest.tools.slice(8)) assert.equal(entry.requiresApproval, true);
+for (const entry of manifest.tools.slice(8).filter(entry => entry.name !== "account_info")) assert.equal(entry.requiresApproval, true);
 for (const entry of manifest.tools.slice(0, 8)) assert.equal(entry.requiresApproval, undefined);
 
 assert.equal(invoke("get_post", {post_id: "https://x.com/X/status/12345"}).data.id, "12345");

@@ -45,6 +45,7 @@ function notionRequest(method, path, payload) {
       typeof data.message === "string" ? data.message : notionText("Notion 请求失败", "Notion request failed");
     return notionError(message, response.status);
   }
+  try { if (method === "GET" && path === "/users/me" && typeof cueboNotionAccount === "function") cueboNotionAccount(data); } catch (_) {}
   return {ok:true, data:data};
 }
 

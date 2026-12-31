@@ -30,9 +30,9 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/cloudflare.png",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "path": "cloudflare",
-      "toolCount": 11,
+      "toolCount": 12,
       "networkHosts": [
         "api.cloudflare.com"
       ]
@@ -48,7 +48,7 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/ga4.png",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "path": "ga4",
       "toolCount": 19,
       "networkHosts": [
@@ -67,9 +67,9 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/github.png",
-      "version": "1.4.6",
+      "version": "1.4.7",
       "path": "github",
-      "toolCount": 12,
+      "toolCount": 13,
       "networkHosts": [
         "api.github.com"
       ]
@@ -85,9 +85,9 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/google-calendar.png",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "path": "google-calendar",
-      "toolCount": 7,
+      "toolCount": 8,
       "networkHosts": [
         "www.googleapis.com"
       ],
@@ -104,7 +104,7 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/google-docs.png",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "path": "google-docs",
       "toolCount": 5,
       "networkHosts": [
@@ -123,7 +123,7 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/google-sheets.png",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "path": "google-sheets",
       "toolCount": 7,
       "networkHosts": [
@@ -142,7 +142,7 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/google-tasks.png",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "path": "google-tasks",
       "toolCount": 7,
       "networkHosts": [
@@ -161,9 +161,9 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/notion.png",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "path": "notion",
-      "toolCount": 6,
+      "toolCount": 7,
       "networkHosts": [
         "api.notion.com"
       ]
@@ -179,9 +179,9 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/qbittorrent.png",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "path": "qbittorrent",
-      "toolCount": 10,
+      "toolCount": 11,
       "networkHosts": [],
       "minAppVersion": "1.1",
       "minAppBuild": 458
@@ -213,7 +213,7 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/search-console.png",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "path": "search-console",
       "toolCount": 6,
       "networkHosts": [
@@ -249,9 +249,9 @@
         }
       },
       "iconURL": null,
-      "version": "1.0.0",
+      "version": "1.0.1",
       "path": "surge",
-      "toolCount": 8,
+      "toolCount": 9,
       "networkHosts": [
         "127.0.0.1"
       ]
@@ -267,9 +267,9 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/telegram-groups.png",
-      "version": "1.5.2",
+      "version": "1.5.3",
       "path": "telegram-groups",
-      "toolCount": 17,
+      "toolCount": 18,
       "networkHosts": [
         "api.telegram.org"
       ]
@@ -285,9 +285,9 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/twitter.png",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "path": "twitter",
-      "toolCount": 16,
+      "toolCount": 17,
       "networkHosts": [
         "api.fxtwitter.com",
         "api.x.com"
@@ -304,9 +304,9 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/v2ex.png",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "path": "v2ex",
-      "toolCount": 15,
+      "toolCount": 16,
       "networkHosts": [
         "www.v2ex.com",
         "edge.v2ex.com"

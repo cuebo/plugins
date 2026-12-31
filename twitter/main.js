@@ -88,6 +88,7 @@ function request(base, method, path, body, auth) {
     if (secret) message = message.split(secret).join("[redacted]");
     return {ok: false, source: base === FX_BASE ? "FxEmbed" : "X API", status: response.status, error: message.slice(0, 240)};
   }
+  try { if (base === X_BASE && method === "GET" && /^\/users\/me(?:\?|$)/.test(path) && auth === "user" && typeof cueboTwitterAccount === "function") cueboTwitterAccount(data && data.data); } catch (_) {}
   return {ok: true, source: base === FX_BASE ? "FxEmbed" : "X API", status: response.status, data: prune(data, 0)};
 }
 function publicGet(path) { return request(FX_BASE, "GET", path, null, ""); }

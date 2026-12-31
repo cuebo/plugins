@@ -3,7 +3,7 @@
   "name": "Google 任务",
   "description": "查看和管理任务清单及任务，写入前确认。",
   "pe": "仅按用户要求使用 Google Tasks。写入或删除前说明目标和影响，App 会逐次请求批准。遇到权限不足或配额限制要如实说明。",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "minAppVersion": "1.1",
   "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/google-tasks.png",
   "files": {
@@ -41,7 +41,8 @@
       "title": "Google 任务 授权令牌",
       "type": "secret",
       "required": true
-    }
+    },
+    {"id": "account_label", "title": "账号备注（可选，仅用于区分，非验证身份）", "type": "text"}
   ],
   "tools": [
     {
@@ -203,5 +204,6 @@
       "description": "Read and manage task lists and tasks with approval.",
       "pe": "Use Google Tasks only as requested. Explain the target and impact before writing or deleting; the app asks for approval for each write."
     }
-  }
+  },
+  "accountInfo": {"configFields": {"displayName": "account_label"}}
 }

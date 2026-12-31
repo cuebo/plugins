@@ -80,7 +80,7 @@ const context = {
   host, registerTool: (name, run) => { tools[name] = run; },
   JSON, Date, Math, Number, Object, String, Array, Set, isFinite,
 };
-vm.runInNewContext(fs.readFileSync(__dirname + "/main.js", "utf8"), context);
+vm.runInNewContext(require("../scripts/test-plugin-source.cjs")(__dirname), context);
 
 function invoke(name, input = {}) { return JSON.parse(tools[name](JSON.stringify(input))); }
 function lastRequest() { return requests[requests.length - 1]; }

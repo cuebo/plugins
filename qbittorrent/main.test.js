@@ -7,7 +7,7 @@ const hashA = "a".repeat(40);
 const hashB = "b".repeat(40);
 const key = "qbt_" + "K".repeat(28);
 const manifest = JSON.parse(fs.readFileSync(__dirname + "/plugin.json", "utf8"));
-const source = fs.readFileSync(__dirname + "/main.js", "utf8");
+const source = require("../scripts/test-plugin-source.cjs")(__dirname);
 
 function fixture(overrides = {}, behavior = {}) {
   const config = {base_url:"http://192.168.1.10:8080", api_key:key, ...overrides};
@@ -79,11 +79,11 @@ function fixture(overrides = {}, behavior = {}) {
     invoke:(name, args = {}) => JSON.parse(tools[name](JSON.stringify(args)))};
 }
 
-test("manifest registers ten tools and approves every mutation", () => {
+test("manifest registers eleven tools and approves every mutation", () => {
   const f = fixture();
-  assert.equal(manifest.tools.length, 10);
+  assert.equal(manifest.tools.length, 11);
   assert.deepEqual(manifest.tools.map(t => t.name).sort(), Object.keys(f.tools).sort());
-  for (const tool of manifest.tools.slice(4)) assert.equal(tool.requiresApproval, true);
+  for (const tool of manifest.tools.slice(4).filter(tool => tool.name !== "account_info")) assert.equal(tool.requiresApproval, true);
   assert.equal(manifest.config.find(field => field.id === "api_key").type, "secret");
 });
 

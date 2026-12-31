@@ -3,7 +3,7 @@
   "name": "Google 表格",
   "description": "读取和编辑表格单元格与结构，写入前确认。",
   "pe": "仅按用户要求使用 Google Sheets。写入或删除前说明目标和影响，App 会逐次请求批准。遇到权限不足或配额限制要如实说明。",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "minAppVersion": "1.1",
   "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/google-sheets.png",
   "files": {
@@ -41,7 +41,8 @@
       "title": "Google 表格 授权令牌",
       "type": "secret",
       "required": true
-    }
+    },
+    {"id": "account_label", "title": "账号备注（可选，仅用于区分，非验证身份）", "type": "text"}
   ],
   "tools": [
     {
@@ -191,5 +192,6 @@
       "description": "Read and edit Sheets values and structure with approval.",
       "pe": "Use Google Sheets only as requested. Explain the target and impact before writing or deleting; the app asks for approval for each write."
     }
-  }
+  },
+  "accountInfo": {"configFields": {"displayName": "account_label"}}
 }

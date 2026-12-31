@@ -36,11 +36,11 @@ const context = {
   JSON, Math, Number, Object, String, Array,
   encodeURIComponent,
 };
-vm.runInNewContext(fs.readFileSync(__dirname + "/main.js", "utf8"), context);
+vm.runInNewContext(require("../scripts/test-plugin-source.cjs")(__dirname), context);
 const invoke = (name, input = {}) => JSON.parse(tools[name](JSON.stringify(input)));
 const lastRequest = () => requests[requests.length - 1];
 
-assert.strictEqual(manifest.tools.length, 15);
+assert.strictEqual(manifest.tools.length, 16);
 assert.deepStrictEqual(manifest.tools.map(tool => tool.name).sort(), Object.keys(tools).sort());
 assert(!manifest.ui && !manifest.uiProtocol && !manifest.capabilities?.includes("generative_ui"));
 assert.strictEqual(context.dashboard, undefined);

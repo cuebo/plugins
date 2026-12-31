@@ -32,8 +32,9 @@ for (const service of services) {
     }},
     registerTool:(name, callback) => tools.set(name, callback),
   });
-  runInContext(await readFile(new URL("scripts/google-api.js", directory), "utf8"), context);
-  runInContext(await readFile(new URL("main.js", directory), "utf8"), context);
+  for (const file of Object.keys(manifest.files).filter(file => file !== "main.js").sort().concat("main.js")) {
+    runInContext(await readFile(new URL(file, directory), "utf8"), context);
+  }
   assert.deepEqual([...tools.keys()].sort(), manifest.tools.map(tool => tool.name).sort(), `${service} manifest and runtime disagree`);
   assert.deepEqual(manifest.tools.filter(tool => tool.requiresApproval).map(tool => tool.name).sort(), writes[service].sort());
   assert.equal(manifest.minAppVersion, "1.1");

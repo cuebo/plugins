@@ -1,0 +1,2589 @@
+{
+  "cloudflare": {
+    "id": "cloudflare",
+    "version": "1.1.0",
+    "minAppVersion": null,
+    "minAppBuild": null,
+    "networkHosts": [
+      "api.cloudflare.com"
+    ],
+    "oauth": {
+      "provider": "cloudflare",
+      "clientID": "b58fe3d0863f532fd442a861f5c20fae",
+      "authorizationURL": "https://dash.cloudflare.com/oauth2/auth",
+      "tokenURL": "https://dash.cloudflare.com/oauth2/token",
+      "redirectURL": "https://oauth.myservers.plus/cloudflare",
+      "callbackURL": "cuebo://plugin-auth/cloudflare",
+      "scope": "page.read page.write workers-scripts.content_read dns.read dns.write zone.read analytics.read cache.purge offline_access",
+      "tokenField": "token",
+      "apiHosts": [
+        "api.cloudflare.com"
+      ]
+    },
+    "config": [
+      {
+        "id": "token",
+        "title": "手动 API Token（备用）",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "id": "account_id",
+        "title": "账户 ID（查询 Workers/Pages 时填写）",
+        "type": "text"
+      }
+    ],
+    "tools": [
+      {
+        "name": "zones",
+        "parameters": {
+          "page": {
+            "type": "number",
+            "description": "页码，默认 1。"
+          }
+        }
+      },
+      {
+        "name": "zone_overview",
+        "parameters": {
+          "zone_id": {
+            "type": "string",
+            "description": "先用 zones 查询得到的 Zone ID。",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "dns_records",
+        "parameters": {
+          "zone_id": {
+            "type": "string",
+            "description": "先用 zones 查询得到的 Zone ID。",
+            "required": true
+          },
+          "name": {
+            "type": "string",
+            "description": "可选完整记录名。"
+          },
+          "page": {
+            "type": "number",
+            "description": "页码，默认 1。"
+          }
+        }
+      },
+      {
+        "name": "workers",
+        "parameters": {
+          "account_id": {
+            "type": "string",
+            "description": "可选账户 ID；省略时使用插件配置。"
+          }
+        }
+      },
+      {
+        "name": "pages_projects",
+        "parameters": {
+          "account_id": {
+            "type": "string",
+            "description": "可选账户 ID。"
+          },
+          "page": {
+            "type": "number",
+            "description": "页码，默认 1。"
+          }
+        }
+      },
+      {
+        "name": "pages_deployments",
+        "parameters": {
+          "account_id": {
+            "type": "string",
+            "description": "可选账户 ID。"
+          },
+          "project_name": {
+            "type": "string",
+            "description": "Pages 项目名。",
+            "required": true
+          },
+          "page": {
+            "type": "number",
+            "description": "页码，默认 1。"
+          }
+        }
+      },
+      {
+        "name": "create_dns_record",
+        "parameters": {
+          "zone_id": {
+            "type": "string",
+            "description": "先用 zones 查询得到的 Zone ID。",
+            "required": true
+          },
+          "type": {
+            "type": "string",
+            "description": "A、AAAA、CNAME、TXT 或 MX。",
+            "required": true
+          },
+          "name": {
+            "type": "string",
+            "description": "记录名：@、单级相对名称或属于 Zone 的完整域名。",
+            "required": true
+          },
+          "content": {
+            "type": "string",
+            "description": "记录值。",
+            "required": true
+          },
+          "ttl": {
+            "type": "number",
+            "description": "TTL 秒数；1 表示自动，省略时由 Cloudflare 决定。"
+          },
+          "proxied": {
+            "type": "boolean",
+            "description": "仅 A、AAAA、CNAME 记录可用。"
+          },
+          "priority": {
+            "type": "number",
+            "description": "MX 优先级，必填。"
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "update_dns_record",
+        "parameters": {
+          "zone_id": {
+            "type": "string",
+            "description": "先用 zones 查询得到的 Zone ID。",
+            "required": true
+          },
+          "record_id": {
+            "type": "string",
+            "description": "先查询得到的记录 ID。",
+            "required": true
+          },
+          "name": {
+            "type": "string",
+            "description": "可选的新记录名。"
+          },
+          "content": {
+            "type": "string",
+            "description": "可选的新记录值。"
+          },
+          "ttl": {
+            "type": "number",
+            "description": "可选的新 TTL。"
+          },
+          "proxied": {
+            "type": "boolean",
+            "description": "可选，仅 A、AAAA、CNAME 可用。"
+          },
+          "priority": {
+            "type": "number",
+            "description": "可选，仅 MX 可用。"
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "delete_dns_record",
+        "parameters": {
+          "zone_id": {
+            "type": "string",
+            "description": "先用 zones 查询得到的 Zone ID。",
+            "required": true
+          },
+          "record_id": {
+            "type": "string",
+            "description": "先查询得到的记录 ID。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "purge_cache_urls",
+        "parameters": {
+          "zone_id": {
+            "type": "string",
+            "description": "先用 zones 查询得到的 Zone ID。",
+            "required": true
+          },
+          "urls": {
+            "type": "array",
+            "description": "1 至 10 个完整 HTTP/HTTPS URL。",
+            "required": true,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "retry_pages_deployment",
+        "parameters": {
+          "account_id": {
+            "type": "string",
+            "description": "可选账户 ID。"
+          },
+          "project_name": {
+            "type": "string",
+            "description": "Pages 项目名。",
+            "required": true
+          },
+          "deployment_id": {
+            "type": "string",
+            "description": "失败部署的完整 UUID。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      }
+    ]
+  },
+  "ga4": {
+    "id": "ga4",
+    "version": "1.0.2",
+    "minAppVersion": null,
+    "minAppBuild": null,
+    "networkHosts": [
+      "analyticsdata.googleapis.com",
+      "analyticsadmin.googleapis.com"
+    ],
+    "oauth": {
+      "provider": "ga4",
+      "clientID": "737736051652-9vhj6cnb2sq0p3t0e28ackjov4blfk12.apps.googleusercontent.com",
+      "authorizationURL": "https://oauth.myservers.plus/ga4/authorize",
+      "tokenURL": "https://oauth.myservers.plus/ga4/token",
+      "redirectURL": "https://oauth.myservers.plus/ga4",
+      "callbackURL": "cuebo://plugin-auth/ga4",
+      "scope": "https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/analytics.manage.users",
+      "authorizationParameters": {
+        "access_type": "offline",
+        "prompt": "consent"
+      },
+      "consentDisclosure": {
+        "zh-Hans": "连接 Google Analytics 后，Cuebo 可按你的要求读取有权访问的 GA4 属性、报表、配置和访问权限信息，并在你逐项批准后修改配置或成员权限。相关结果可能发送给你配置的模型服务商以完成分析。OAuth 中转服务只交换和刷新令牌，不保存分析数据；令牌保存在本机钥匙串。你可以随时断开连接。",
+        "en": "After you connect Google Analytics, Cuebo can read GA4 properties, reports, configuration, and access information that your account can view, and change configuration or user access only after your approval for each action. Relevant results may be sent to your selected model provider. The OAuth relay only exchanges and refreshes tokens; it does not store Analytics data. Tokens are stored in the iOS Keychain. You can disconnect at any time."
+      },
+      "privacyURL": "https://oauth.myservers.plus/privacy",
+      "tokenField": "token",
+      "apiHosts": [
+        "analyticsdata.googleapis.com",
+        "analyticsadmin.googleapis.com"
+      ]
+    },
+    "config": [
+      {
+        "id": "token",
+        "title": "Google Analytics 授权令牌",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "id": "property_id",
+        "title": "默认 GA4 属性 ID（可选）",
+        "type": "text",
+        "required": false
+      }
+    ],
+    "tools": [
+      {
+        "name": "list_properties",
+        "parameters": {
+          "page_size": {
+            "type": "number"
+          },
+          "page_token": {
+            "type": "string"
+          }
+        }
+      },
+      {
+        "name": "get_property",
+        "parameters": {
+          "property_id": {
+            "type": "string"
+          }
+        }
+      },
+      {
+        "name": "list_streams",
+        "parameters": {
+          "property_id": {
+            "type": "string"
+          },
+          "page_token": {
+            "type": "string"
+          }
+        }
+      },
+      {
+        "name": "metadata",
+        "parameters": {
+          "property_id": {
+            "type": "string"
+          },
+          "search": {
+            "type": "string"
+          }
+        }
+      },
+      {
+        "name": "run_report",
+        "parameters": {
+          "property_id": {
+            "type": "string"
+          },
+          "request_json": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "run_realtime",
+        "parameters": {
+          "property_id": {
+            "type": "string"
+          },
+          "request_json": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "run_pivot",
+        "parameters": {
+          "property_id": {
+            "type": "string"
+          },
+          "request_json": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "run_funnel",
+        "parameters": {
+          "property_id": {
+            "type": "string"
+          },
+          "request_json": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "batch_reports",
+        "parameters": {
+          "property_id": {
+            "type": "string"
+          },
+          "request_json": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "batch_pivots",
+        "parameters": {
+          "property_id": {
+            "type": "string"
+          },
+          "request_json": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "check_compatibility",
+        "parameters": {
+          "property_id": {
+            "type": "string"
+          },
+          "request_json": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "run_access_report",
+        "parameters": {
+          "property_id": {
+            "type": "string"
+          },
+          "request_json": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "run_account_access_report",
+        "parameters": {
+          "account_id": {
+            "type": "string",
+            "required": true
+          },
+          "request_json": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "search_change_history",
+        "parameters": {
+          "account_id": {
+            "type": "string",
+            "required": true
+          },
+          "request_json": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "read_admin",
+        "parameters": {
+          "path": {
+            "type": "string",
+            "required": true
+          },
+          "version": {
+            "type": "string"
+          },
+          "query_json": {
+            "type": "string"
+          }
+        }
+      },
+      {
+        "name": "read_data",
+        "parameters": {
+          "property_id": {
+            "type": "string"
+          },
+          "resource": {
+            "type": "string",
+            "required": true
+          },
+          "version": {
+            "type": "string"
+          },
+          "page_token": {
+            "type": "string"
+          }
+        }
+      },
+      {
+        "name": "query_data",
+        "parameters": {
+          "property_id": {
+            "type": "string"
+          },
+          "resource": {
+            "type": "string",
+            "required": true
+          },
+          "version": {
+            "type": "string"
+          },
+          "request_json": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "mutate_data",
+        "parameters": {
+          "property_id": {
+            "type": "string"
+          },
+          "resource": {
+            "type": "string",
+            "required": true
+          },
+          "method": {
+            "type": "string",
+            "required": true
+          },
+          "version": {
+            "type": "string"
+          },
+          "body_json": {
+            "type": "string"
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "mutate_admin",
+        "parameters": {
+          "method": {
+            "type": "string",
+            "required": true
+          },
+          "path": {
+            "type": "string",
+            "required": true
+          },
+          "version": {
+            "type": "string"
+          },
+          "body_json": {
+            "type": "string"
+          },
+          "query_json": {
+            "type": "string"
+          }
+        },
+        "requiresApproval": true
+      }
+    ]
+  },
+  "github": {
+    "id": "github",
+    "version": "1.4.6",
+    "minAppVersion": null,
+    "minAppBuild": null,
+    "networkHosts": [
+      "api.github.com"
+    ],
+    "oauth": {
+      "provider": "github",
+      "clientID": "Iv23li2yfEBJY8MKarvA",
+      "authorizationURL": "https://github.com/login/oauth/authorize",
+      "tokenURL": "https://github.com/login/oauth/access_token",
+      "redirectURL": "cuebo://plugin-auth/github",
+      "scope": "offline_access",
+      "tokenField": "token",
+      "apiHosts": [
+        "api.github.com"
+      ]
+    },
+    "config": [
+      {
+        "id": "token",
+        "title": "手动访问令牌（备用）",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "tools": [
+      {
+        "name": "profile_card",
+        "parameters": {
+          "include_daily": {
+            "type": "boolean",
+            "description": "附带今年逐日贡献数，默认关闭。"
+          }
+        }
+      },
+      {
+        "name": "repo_card",
+        "parameters": {
+          "include_daily": {
+            "type": "boolean",
+            "description": "附带近一年逐日提交数，默认关闭。"
+          },
+          "owner": {
+            "type": "string",
+            "description": "仓库所有者或组织名。",
+            "required": true
+          },
+          "repo": {
+            "type": "string",
+            "description": "仓库名。",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "repos",
+        "parameters": {
+          "page": {
+            "type": "number",
+            "description": "页码，默认 1。"
+          }
+        }
+      },
+      {
+        "name": "issues",
+        "parameters": {
+          "owner": {
+            "type": "string",
+            "description": "仓库所有者或组织名。",
+            "required": true
+          },
+          "repo": {
+            "type": "string",
+            "description": "仓库名。",
+            "required": true
+          },
+          "state": {
+            "type": "string",
+            "description": "open、closed 或 all；默认 open。"
+          }
+        }
+      },
+      {
+        "name": "issue",
+        "parameters": {
+          "owner": {
+            "type": "string",
+            "description": "仓库所有者或组织名。",
+            "required": true
+          },
+          "repo": {
+            "type": "string",
+            "description": "仓库名。",
+            "required": true
+          },
+          "number": {
+            "type": "number",
+            "description": "Issue 或 Pull Request 编号。",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "pulls",
+        "parameters": {
+          "owner": {
+            "type": "string",
+            "description": "仓库所有者或组织名。",
+            "required": true
+          },
+          "repo": {
+            "type": "string",
+            "description": "仓库名。",
+            "required": true
+          },
+          "state": {
+            "type": "string",
+            "description": "open、closed 或 all；默认 open。"
+          }
+        }
+      },
+      {
+        "name": "pull",
+        "parameters": {
+          "owner": {
+            "type": "string",
+            "description": "仓库所有者或组织名。",
+            "required": true
+          },
+          "repo": {
+            "type": "string",
+            "description": "仓库名。",
+            "required": true
+          },
+          "number": {
+            "type": "number",
+            "description": "Issue 或 Pull Request 编号。",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "create_issue",
+        "parameters": {
+          "owner": {
+            "type": "string",
+            "description": "仓库所有者或组织名。",
+            "required": true
+          },
+          "repo": {
+            "type": "string",
+            "description": "仓库名。",
+            "required": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Issue 标题。",
+            "required": true
+          },
+          "body": {
+            "type": "string",
+            "description": "Issue 正文。"
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "comment_issue",
+        "parameters": {
+          "owner": {
+            "type": "string",
+            "description": "仓库所有者或组织名。",
+            "required": true
+          },
+          "repo": {
+            "type": "string",
+            "description": "仓库名。",
+            "required": true
+          },
+          "number": {
+            "type": "number",
+            "description": "Issue 或 Pull Request 编号。",
+            "required": true
+          },
+          "body": {
+            "type": "string",
+            "description": "评论内容。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "create_pull",
+        "parameters": {
+          "owner": {
+            "type": "string",
+            "description": "仓库所有者或组织名。",
+            "required": true
+          },
+          "repo": {
+            "type": "string",
+            "description": "仓库名。",
+            "required": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Pull Request 标题。",
+            "required": true
+          },
+          "head": {
+            "type": "string",
+            "description": "来源分支。",
+            "required": true
+          },
+          "base": {
+            "type": "string",
+            "description": "目标分支。",
+            "required": true
+          },
+          "body": {
+            "type": "string",
+            "description": "说明正文。"
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "update_issue",
+        "parameters": {
+          "owner": {
+            "type": "string",
+            "description": "仓库所有者或组织名。",
+            "required": true
+          },
+          "repo": {
+            "type": "string",
+            "description": "仓库名。",
+            "required": true
+          },
+          "number": {
+            "type": "number",
+            "description": "Issue 或 Pull Request 编号。",
+            "required": true
+          },
+          "title": {
+            "type": "string",
+            "description": "新标题，不修改则不填。"
+          },
+          "body": {
+            "type": "string",
+            "description": "新正文，不修改则不填。"
+          },
+          "state": {
+            "type": "string",
+            "description": "open 或 closed；不修改则不填。"
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "merge_pull",
+        "parameters": {
+          "owner": {
+            "type": "string",
+            "description": "仓库所有者或组织名。",
+            "required": true
+          },
+          "repo": {
+            "type": "string",
+            "description": "仓库名。",
+            "required": true
+          },
+          "number": {
+            "type": "number",
+            "description": "Issue 或 Pull Request 编号。",
+            "required": true
+          },
+          "commit_title": {
+            "type": "string",
+            "description": "可选的合并提交标题。"
+          },
+          "merge_method": {
+            "type": "string",
+            "description": "merge、squash 或 rebase；默认 merge。"
+          }
+        },
+        "requiresApproval": true
+      }
+    ]
+  },
+  "google-calendar": {
+    "id": "google-calendar",
+    "version": "1.0.1",
+    "minAppVersion": "1.1",
+    "minAppBuild": null,
+    "networkHosts": [
+      "www.googleapis.com"
+    ],
+    "oauth": {
+      "provider": "google-calendar",
+      "clientID": "920439653112-00f08ag20l39goe615555a2sfd6jg8hb.apps.googleusercontent.com",
+      "authorizationURL": "https://oauth.myservers.plus/google-calendar/authorize",
+      "tokenURL": "https://oauth.myservers.plus/google-calendar/token",
+      "redirectURL": "https://oauth.myservers.plus/google-calendar",
+      "callbackURL": "cuebo://plugin-auth/google-calendar",
+      "scope": "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/calendar.freebusy",
+      "authorizationParameters": {
+        "access_type": "offline",
+        "prompt": "consent"
+      },
+      "consentDisclosure": {
+        "zh-Hans": "连接 Google 日历 后，Cuebo 可按你的指令访问该服务的数据；写入操作需要逐次批准。相关工具结果可能发送给你配置的模型服务商。OAuth 中转仅交换和刷新令牌，不保存服务数据；令牌保存在本机钥匙串。你可随时断开连接。",
+        "en": "Connecting Google Calendar lets Cuebo access its data for your requests. Each write requires approval. Relevant results may be sent to your selected model provider. The OAuth relay exchanges and refreshes tokens without storing service data; tokens stay in the iOS Keychain. You can disconnect at any time."
+      },
+      "privacyURL": "https://oauth.myservers.plus/privacy",
+      "tokenField": "token",
+      "apiHosts": [
+        "www.googleapis.com"
+      ]
+    },
+    "config": [
+      {
+        "id": "token",
+        "title": "Google 日历 授权令牌",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "tools": [
+      {
+        "name": "list_calendars",
+        "parameters": {
+          "limit": {
+            "type": "number"
+          },
+          "page_token": {
+            "type": "string"
+          }
+        }
+      },
+      {
+        "name": "list_events",
+        "parameters": {
+          "calendar_id": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "page_token": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          }
+        }
+      },
+      {
+        "name": "get_event",
+        "parameters": {
+          "calendar_id": {
+            "type": "string"
+          },
+          "event_id": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "freebusy",
+        "parameters": {
+          "calendar_id": {
+            "type": "string"
+          },
+          "calendar_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "end": {
+            "type": "string",
+            "required": true
+          },
+          "start": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "create_event",
+        "parameters": {
+          "calendar_id": {
+            "type": "string"
+          },
+          "event_json": {
+            "type": "string",
+            "required": true
+          },
+          "notify_attendees": {
+            "type": "boolean"
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "update_event",
+        "parameters": {
+          "calendar_id": {
+            "type": "string"
+          },
+          "event_id": {
+            "type": "string",
+            "required": true
+          },
+          "event_json": {
+            "type": "string",
+            "required": true
+          },
+          "notify_attendees": {
+            "type": "boolean"
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "delete_event",
+        "parameters": {
+          "calendar_id": {
+            "type": "string"
+          },
+          "event_id": {
+            "type": "string",
+            "required": true
+          },
+          "notify_attendees": {
+            "type": "boolean"
+          }
+        },
+        "requiresApproval": true
+      }
+    ]
+  },
+  "google-docs": {
+    "id": "google-docs",
+    "version": "1.0.1",
+    "minAppVersion": "1.1",
+    "minAppBuild": null,
+    "networkHosts": [
+      "docs.googleapis.com"
+    ],
+    "oauth": {
+      "provider": "google-docs",
+      "clientID": "920439653112-00f08ag20l39goe615555a2sfd6jg8hb.apps.googleusercontent.com",
+      "authorizationURL": "https://oauth.myservers.plus/google-docs/authorize",
+      "tokenURL": "https://oauth.myservers.plus/google-docs/token",
+      "redirectURL": "https://oauth.myservers.plus/google-docs",
+      "callbackURL": "cuebo://plugin-auth/google-docs",
+      "scope": "https://www.googleapis.com/auth/documents",
+      "authorizationParameters": {
+        "access_type": "offline",
+        "prompt": "consent"
+      },
+      "consentDisclosure": {
+        "zh-Hans": "连接 Google 文档 后，Cuebo 可按你的指令访问该服务的数据；写入操作需要逐次批准。相关工具结果可能发送给你配置的模型服务商。OAuth 中转仅交换和刷新令牌，不保存服务数据；令牌保存在本机钥匙串。你可随时断开连接。",
+        "en": "Connecting Google Docs lets Cuebo access its data for your requests. Each write requires approval. Relevant results may be sent to your selected model provider. The OAuth relay exchanges and refreshes tokens without storing service data; tokens stay in the iOS Keychain. You can disconnect at any time."
+      },
+      "privacyURL": "https://oauth.myservers.plus/privacy",
+      "tokenField": "token",
+      "apiHosts": [
+        "docs.googleapis.com"
+      ]
+    },
+    "config": [
+      {
+        "id": "token",
+        "title": "Google 文档 授权令牌",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "tools": [
+      {
+        "name": "read_document",
+        "parameters": {
+          "document_id": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "create_document",
+        "parameters": {
+          "title": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "append_text",
+        "parameters": {
+          "document_id": {
+            "type": "string",
+            "required": true
+          },
+          "text": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "replace_text",
+        "parameters": {
+          "document_id": {
+            "type": "string",
+            "required": true
+          },
+          "find": {
+            "type": "string",
+            "required": true
+          },
+          "match_case": {
+            "type": "boolean"
+          },
+          "replace": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "batch_update",
+        "parameters": {
+          "document_id": {
+            "type": "string",
+            "required": true
+          },
+          "request_json": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      }
+    ]
+  },
+  "google-sheets": {
+    "id": "google-sheets",
+    "version": "1.0.1",
+    "minAppVersion": "1.1",
+    "minAppBuild": null,
+    "networkHosts": [
+      "sheets.googleapis.com"
+    ],
+    "oauth": {
+      "provider": "google-sheets",
+      "clientID": "920439653112-00f08ag20l39goe615555a2sfd6jg8hb.apps.googleusercontent.com",
+      "authorizationURL": "https://oauth.myservers.plus/google-sheets/authorize",
+      "tokenURL": "https://oauth.myservers.plus/google-sheets/token",
+      "redirectURL": "https://oauth.myservers.plus/google-sheets",
+      "callbackURL": "cuebo://plugin-auth/google-sheets",
+      "scope": "https://www.googleapis.com/auth/spreadsheets",
+      "authorizationParameters": {
+        "access_type": "offline",
+        "prompt": "consent"
+      },
+      "consentDisclosure": {
+        "zh-Hans": "连接 Google 表格 后，Cuebo 可按你的指令访问该服务的数据；写入操作需要逐次批准。相关工具结果可能发送给你配置的模型服务商。OAuth 中转仅交换和刷新令牌，不保存服务数据；令牌保存在本机钥匙串。你可随时断开连接。",
+        "en": "Connecting Google Sheets lets Cuebo access its data for your requests. Each write requires approval. Relevant results may be sent to your selected model provider. The OAuth relay exchanges and refreshes tokens without storing service data; tokens stay in the iOS Keychain. You can disconnect at any time."
+      },
+      "privacyURL": "https://oauth.myservers.plus/privacy",
+      "tokenField": "token",
+      "apiHosts": [
+        "sheets.googleapis.com"
+      ]
+    },
+    "config": [
+      {
+        "id": "token",
+        "title": "Google 表格 授权令牌",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "tools": [
+      {
+        "name": "get_spreadsheet",
+        "parameters": {
+          "spreadsheet_id": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "read_values",
+        "parameters": {
+          "formatted": {
+            "type": "boolean"
+          },
+          "range": {
+            "type": "string",
+            "required": true
+          },
+          "spreadsheet_id": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "create_spreadsheet",
+        "parameters": {
+          "title": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "update_values",
+        "parameters": {
+          "range": {
+            "type": "string",
+            "required": true
+          },
+          "raw": {
+            "type": "boolean"
+          },
+          "spreadsheet_id": {
+            "type": "string",
+            "required": true
+          },
+          "values_json": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "append_values",
+        "parameters": {
+          "range": {
+            "type": "string",
+            "required": true
+          },
+          "raw": {
+            "type": "boolean"
+          },
+          "spreadsheet_id": {
+            "type": "string",
+            "required": true
+          },
+          "values_json": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "clear_values",
+        "parameters": {
+          "range": {
+            "type": "string",
+            "required": true
+          },
+          "spreadsheet_id": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "batch_update",
+        "parameters": {
+          "request_json": {
+            "type": "string",
+            "required": true
+          },
+          "spreadsheet_id": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      }
+    ]
+  },
+  "google-tasks": {
+    "id": "google-tasks",
+    "version": "1.0.1",
+    "minAppVersion": "1.1",
+    "minAppBuild": null,
+    "networkHosts": [
+      "tasks.googleapis.com"
+    ],
+    "oauth": {
+      "provider": "google-tasks",
+      "clientID": "920439653112-00f08ag20l39goe615555a2sfd6jg8hb.apps.googleusercontent.com",
+      "authorizationURL": "https://oauth.myservers.plus/google-tasks/authorize",
+      "tokenURL": "https://oauth.myservers.plus/google-tasks/token",
+      "redirectURL": "https://oauth.myservers.plus/google-tasks",
+      "callbackURL": "cuebo://plugin-auth/google-tasks",
+      "scope": "https://www.googleapis.com/auth/tasks",
+      "authorizationParameters": {
+        "access_type": "offline",
+        "prompt": "consent"
+      },
+      "consentDisclosure": {
+        "zh-Hans": "连接 Google 任务 后，Cuebo 可按你的指令访问该服务的数据；写入操作需要逐次批准。相关工具结果可能发送给你配置的模型服务商。OAuth 中转仅交换和刷新令牌，不保存服务数据；令牌保存在本机钥匙串。你可随时断开连接。",
+        "en": "Connecting Google Tasks lets Cuebo access its data for your requests. Each write requires approval. Relevant results may be sent to your selected model provider. The OAuth relay exchanges and refreshes tokens without storing service data; tokens stay in the iOS Keychain. You can disconnect at any time."
+      },
+      "privacyURL": "https://oauth.myservers.plus/privacy",
+      "tokenField": "token",
+      "apiHosts": [
+        "tasks.googleapis.com"
+      ]
+    },
+    "config": [
+      {
+        "id": "token",
+        "title": "Google 任务 授权令牌",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "tools": [
+      {
+        "name": "list_tasklists",
+        "parameters": {
+          "limit": {
+            "type": "number"
+          },
+          "page_token": {
+            "type": "string"
+          }
+        }
+      },
+      {
+        "name": "list_tasks",
+        "parameters": {
+          "limit": {
+            "type": "number"
+          },
+          "page_token": {
+            "type": "string"
+          },
+          "show_completed": {
+            "type": "boolean"
+          },
+          "show_hidden": {
+            "type": "boolean"
+          },
+          "tasklist_id": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "get_task",
+        "parameters": {
+          "task_id": {
+            "type": "string",
+            "required": true
+          },
+          "tasklist_id": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "create_task",
+        "parameters": {
+          "due": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "tasklist_id": {
+            "type": "string",
+            "required": true
+          },
+          "title": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "update_task",
+        "parameters": {
+          "body_json": {
+            "type": "string",
+            "required": true
+          },
+          "task_id": {
+            "type": "string",
+            "required": true
+          },
+          "tasklist_id": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "move_task",
+        "parameters": {
+          "parent_id": {
+            "type": "string"
+          },
+          "previous_id": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string",
+            "required": true
+          },
+          "tasklist_id": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "delete_task",
+        "parameters": {
+          "task_id": {
+            "type": "string",
+            "required": true
+          },
+          "tasklist_id": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      }
+    ]
+  },
+  "notion": {
+    "id": "notion",
+    "version": "1.0.0",
+    "minAppVersion": null,
+    "minAppBuild": null,
+    "networkHosts": [
+      "api.notion.com"
+    ],
+    "oauth": {
+      "provider": "notion",
+      "clientID": "423d872b-594c-8178-a94a-0037e60ff2f3",
+      "authorizationURL": "https://oauth.myservers.plus/notion/authorize",
+      "tokenURL": "https://oauth.myservers.plus/notion/token",
+      "redirectURL": "https://oauth.myservers.plus/notion",
+      "callbackURL": "cuebo://plugin-auth/notion",
+      "tokenField": "token",
+      "apiHosts": [
+        "api.notion.com"
+      ]
+    },
+    "config": [
+      {
+        "id": "token",
+        "title": "手动访问令牌（备用）",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "tools": [
+      {
+        "name": "search",
+        "parameters": {
+          "query": {
+            "type": "string",
+            "description": "标题关键词；省略时按最近编辑时间列出。"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "上一页返回的 next_cursor。"
+          }
+        }
+      },
+      {
+        "name": "read_page",
+        "parameters": {
+          "page_id": {
+            "type": "string",
+            "description": "Notion 页面 ID。",
+            "required": true
+          },
+          "cursor": {
+            "type": "string",
+            "description": "正文分页游标；首次读取可省略。"
+          }
+        }
+      },
+      {
+        "name": "list_block_children",
+        "parameters": {
+          "block_id": {
+            "type": "string",
+            "description": "页面或块 ID。",
+            "required": true
+          },
+          "cursor": {
+            "type": "string",
+            "description": "上一页返回的 next_cursor。"
+          }
+        }
+      },
+      {
+        "name": "query_data_source",
+        "parameters": {
+          "data_source_id": {
+            "type": "string",
+            "description": "先由 search 找到的数据源 ID。",
+            "required": true
+          },
+          "cursor": {
+            "type": "string",
+            "description": "上一页返回的 next_cursor。"
+          }
+        }
+      },
+      {
+        "name": "create_page",
+        "parameters": {
+          "parent_page_id": {
+            "type": "string",
+            "description": "目标父页面 ID，先查询确认。",
+            "required": true
+          },
+          "title": {
+            "type": "string",
+            "description": "新页面标题。",
+            "required": true
+          },
+          "text": {
+            "type": "string",
+            "description": "可选的页面正文。"
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "append_page_text",
+        "parameters": {
+          "page_id": {
+            "type": "string",
+            "description": "目标页面 ID，先查询确认。",
+            "required": true
+          },
+          "text": {
+            "type": "string",
+            "description": "要追加的正文。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      }
+    ]
+  },
+  "qbittorrent": {
+    "id": "qbittorrent",
+    "version": "1.0.2",
+    "minAppVersion": "1.1",
+    "minAppBuild": 458,
+    "networkHosts": null,
+    "oauth": null,
+    "config": [
+      {
+        "id": "base_url",
+        "title": "Web UI 地址（如 https://nas.example.com:8080）",
+        "type": "text",
+        "required": true
+      },
+      {
+        "id": "api_key",
+        "title": "qBittorrent API Key（5.2+）",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "tools": [
+      {
+        "name": "overview",
+        "parameters": {}
+      },
+      {
+        "name": "list_torrents",
+        "parameters": {
+          "filter": {
+            "type": "string",
+            "description": "all、downloading、seeding、completed、stopped、active、inactive、running、stalled、errored；默认 all。"
+          },
+          "category": {
+            "type": "string",
+            "description": "可选，按已有分类过滤。"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "可选，按任务名称包含的文字查找；从 offset 起最多扫描 500 项。"
+          },
+          "limit": {
+            "type": "number",
+            "description": "返回条数，1 到 50，默认 20。"
+          },
+          "offset": {
+            "type": "number",
+            "description": "起始位置，默认 0；查找时可用返回的 next_offset 继续。"
+          }
+        }
+      },
+      {
+        "name": "torrent_details",
+        "parameters": {
+          "hash": {
+            "type": "string",
+            "description": "从任务列表获得的 40 或 64 位十六进制 hash。",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "categories",
+        "parameters": {}
+      },
+      {
+        "name": "add_torrent",
+        "parameters": {
+          "url": {
+            "type": "string",
+            "description": "单个 magnet 链接或 .torrent 文件的 HTTP/HTTPS URL。",
+            "required": true
+          },
+          "category": {
+            "type": "string",
+            "description": "可选，必须是已存在的分类。"
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "stop_torrent",
+        "parameters": {
+          "hash": {
+            "type": "string",
+            "description": "已核对的单个任务 hash。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "start_torrent",
+        "parameters": {
+          "hash": {
+            "type": "string",
+            "description": "已核对的单个任务 hash。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "set_category",
+        "parameters": {
+          "hash": {
+            "type": "string",
+            "description": "已核对的单个任务 hash。",
+            "required": true
+          },
+          "category": {
+            "type": "string",
+            "description": "已有分类名称；空字符串表示清除分类。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "remove_torrent",
+        "parameters": {
+          "hash": {
+            "type": "string",
+            "description": "已核对的单个任务 hash。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "remove_with_files",
+        "parameters": {
+          "hash": {
+            "type": "string",
+            "description": "已核对的单个任务 hash。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      }
+    ]
+  },
+  "search-console": {
+    "id": "search-console",
+    "version": "1.0.1",
+    "minAppVersion": "1.1",
+    "minAppBuild": null,
+    "networkHosts": [
+      "www.googleapis.com",
+      "searchconsole.googleapis.com"
+    ],
+    "oauth": {
+      "provider": "search-console",
+      "clientID": "920439653112-00f08ag20l39goe615555a2sfd6jg8hb.apps.googleusercontent.com",
+      "authorizationURL": "https://oauth.myservers.plus/search-console/authorize",
+      "tokenURL": "https://oauth.myservers.plus/search-console/token",
+      "redirectURL": "https://oauth.myservers.plus/search-console",
+      "callbackURL": "cuebo://plugin-auth/search-console",
+      "scope": "https://www.googleapis.com/auth/webmasters",
+      "authorizationParameters": {
+        "access_type": "offline",
+        "prompt": "consent"
+      },
+      "consentDisclosure": {
+        "zh-Hans": "连接 搜索与站点分析 后，Cuebo 可按你的指令访问该服务的数据；写入操作需要逐次批准。相关工具结果可能发送给你配置的模型服务商。OAuth 中转仅交换和刷新令牌，不保存服务数据；令牌保存在本机钥匙串。你可随时断开连接。",
+        "en": "Connecting Search Console lets Cuebo access its data for your requests. Each write requires approval. Relevant results may be sent to your selected model provider. The OAuth relay exchanges and refreshes tokens without storing service data; tokens stay in the iOS Keychain. You can disconnect at any time."
+      },
+      "privacyURL": "https://oauth.myservers.plus/privacy",
+      "tokenField": "token",
+      "apiHosts": [
+        "www.googleapis.com",
+        "searchconsole.googleapis.com"
+      ]
+    },
+    "config": [
+      {
+        "id": "token",
+        "title": "搜索与站点分析 授权令牌",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "tools": [
+      {
+        "name": "list_sites"
+      },
+      {
+        "name": "search_analytics",
+        "parameters": {
+          "request_json": {
+            "type": "string",
+            "required": true
+          },
+          "site_url": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "inspect_url",
+        "parameters": {
+          "inspection_url": {
+            "type": "string",
+            "required": true
+          },
+          "language": {
+            "type": "string"
+          },
+          "site_url": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "list_sitemaps",
+        "parameters": {
+          "site_url": {
+            "type": "string",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "submit_sitemap",
+        "parameters": {
+          "site_url": {
+            "type": "string",
+            "required": true
+          },
+          "sitemap_url": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "delete_sitemap",
+        "parameters": {
+          "site_url": {
+            "type": "string",
+            "required": true
+          },
+          "sitemap_url": {
+            "type": "string",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      }
+    ]
+  },
+  "surge": {
+    "id": "surge",
+    "version": "1.0.0",
+    "minAppVersion": null,
+    "minAppBuild": null,
+    "networkHosts": [
+      "127.0.0.1"
+    ],
+    "oauth": null,
+    "config": [
+      {
+        "id": "port",
+        "title": "本机 HTTP API 端口（默认 6171）",
+        "type": "text"
+      },
+      {
+        "id": "api_key",
+        "title": "Surge HTTP API Key",
+        "type": "secret",
+        "required": true
+      }
+    ],
+    "tools": [
+      {
+        "name": "status"
+      },
+      {
+        "name": "list_policy_groups"
+      },
+      {
+        "name": "list_modules"
+      },
+      {
+        "name": "get_feature",
+        "parameters": {
+          "feature": {
+            "type": "string",
+            "description": "mitm、scripting 或 rewrite",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "set_mode",
+        "parameters": {
+          "mode": {
+            "type": "string",
+            "description": "rule、direct 或 proxy",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "select_policy",
+        "parameters": {
+          "group_name": {
+            "type": "string",
+            "description": "从 list_policy_groups 查到的策略组名称",
+            "required": true
+          },
+          "policy": {
+            "type": "string",
+            "description": "该策略组的可选策略名称",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "set_module",
+        "parameters": {
+          "name": {
+            "type": "string",
+            "description": "从 list_modules 查到的模块名称",
+            "required": true
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "是否启用",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "set_feature",
+        "parameters": {
+          "feature": {
+            "type": "string",
+            "description": "mitm、scripting 或 rewrite",
+            "required": true
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "是否启用",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      }
+    ]
+  },
+  "telegram-groups": {
+    "id": "telegram-groups",
+    "version": "1.5.2",
+    "minAppVersion": null,
+    "minAppBuild": null,
+    "networkHosts": [
+      "api.telegram.org"
+    ],
+    "oauth": null,
+    "config": [
+      {
+        "id": "bot_token",
+        "title": "Bot Token",
+        "type": "secret",
+        "required": true
+      },
+      {
+        "id": "chat_id",
+        "title": "群组 Chat ID（留空读取所有群组）",
+        "type": "text"
+      }
+    ],
+    "tools": [
+      {
+        "name": "read_new_messages"
+      },
+      {
+        "name": "choose_group",
+        "onSelect": "group_selected"
+      },
+      {
+        "name": "get_group_info",
+        "parameters": {
+          "chat_id": {
+            "type": "string",
+            "description": "群组 Chat ID",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "get_member_status",
+        "parameters": {
+          "chat_id": {
+            "type": "string",
+            "description": "群组 Chat ID",
+            "required": true
+          },
+          "user_id": {
+            "type": "string",
+            "description": "用户 ID",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "list_join_requests"
+      },
+      {
+        "name": "send_message",
+        "parameters": {
+          "chat_id": {
+            "type": "string",
+            "description": "目标群的数字 Chat ID，例如 -1001234567890",
+            "required": true
+          },
+          "text": {
+            "type": "string",
+            "description": "要发送的完整文字，最多 4096 字符",
+            "required": true
+          },
+          "format": {
+            "type": "string",
+            "description": "plain（默认）或 MarkdownV2；后者须符合 Telegram 转义规则"
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "reply_message",
+        "parameters": {
+          "chat_id": {
+            "type": "string",
+            "description": "群组 Chat ID",
+            "required": true
+          },
+          "message_id": {
+            "type": "number",
+            "description": "要回复的消息 ID",
+            "required": true
+          },
+          "message_thread_id": {
+            "type": "number",
+            "description": "可选的话题 ID"
+          },
+          "text": {
+            "type": "string",
+            "description": "回复正文",
+            "required": true
+          },
+          "format": {
+            "type": "string",
+            "description": "plain（默认）或 MarkdownV2"
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "send_poll",
+        "parameters": {
+          "chat_id": {
+            "type": "string",
+            "description": "群组 Chat ID",
+            "required": true
+          },
+          "question": {
+            "type": "string",
+            "description": "投票问题，最多 300 字",
+            "required": true
+          },
+          "options": {
+            "type": "string",
+            "description": "每行一个选项，2 至 12 项",
+            "required": true
+          },
+          "is_anonymous": {
+            "type": "boolean",
+            "description": "是否匿名，默认 true"
+          },
+          "allows_multiple_answers": {
+            "type": "boolean",
+            "description": "是否允许多选"
+          },
+          "message_thread_id": {
+            "type": "number",
+            "description": "可选的话题 ID"
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "pin_message",
+        "parameters": {
+          "chat_id": {
+            "type": "string",
+            "description": "群组 Chat ID",
+            "required": true
+          },
+          "message_id": {
+            "type": "number",
+            "description": "消息 ID",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "unpin_message",
+        "parameters": {
+          "chat_id": {
+            "type": "string",
+            "description": "群组 Chat ID",
+            "required": true
+          },
+          "message_id": {
+            "type": "number",
+            "description": "消息 ID",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "delete_message",
+        "parameters": {
+          "chat_id": {
+            "type": "string",
+            "description": "群组 Chat ID",
+            "required": true
+          },
+          "message_id": {
+            "type": "number",
+            "description": "消息 ID",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "restrict_member",
+        "parameters": {
+          "chat_id": {
+            "type": "string",
+            "description": "超级群 Chat ID",
+            "required": true
+          },
+          "user_id": {
+            "type": "string",
+            "description": "用户 ID",
+            "required": true
+          },
+          "until_date": {
+            "type": "number",
+            "description": "解除时间的 Unix 秒；省略表示长期限制"
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "unrestrict_member",
+        "parameters": {
+          "chat_id": {
+            "type": "string",
+            "description": "超级群 Chat ID",
+            "required": true
+          },
+          "user_id": {
+            "type": "string",
+            "description": "用户 ID",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "ban_member",
+        "parameters": {
+          "chat_id": {
+            "type": "string",
+            "description": "群组 Chat ID",
+            "required": true
+          },
+          "user_id": {
+            "type": "string",
+            "description": "用户 ID",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "unban_member",
+        "parameters": {
+          "chat_id": {
+            "type": "string",
+            "description": "群组 Chat ID",
+            "required": true
+          },
+          "user_id": {
+            "type": "string",
+            "description": "用户 ID",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "approve_join_request",
+        "parameters": {
+          "chat_id": {
+            "type": "string",
+            "description": "群组 Chat ID",
+            "required": true
+          },
+          "user_id": {
+            "type": "string",
+            "description": "申请者用户 ID",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "decline_join_request",
+        "parameters": {
+          "chat_id": {
+            "type": "string",
+            "description": "群组 Chat ID",
+            "required": true
+          },
+          "user_id": {
+            "type": "string",
+            "description": "申请者用户 ID",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      }
+    ]
+  },
+  "twitter": {
+    "id": "twitter",
+    "version": "1.0.1",
+    "minAppVersion": null,
+    "minAppBuild": null,
+    "networkHosts": [
+      "api.fxtwitter.com",
+      "api.x.com"
+    ],
+    "oauth": null,
+    "config": [
+      {
+        "id": "app_bearer_token",
+        "title": "X App Bearer Token（官方搜索需要）",
+        "type": "secret"
+      },
+      {
+        "id": "user_token",
+        "title": "X OAuth 2.0 用户访问令牌（账号操作需要）",
+        "type": "secret"
+      }
+    ],
+    "tools": [
+      {
+        "name": "get_post",
+        "parameters": {
+          "post_id": {
+            "type": "string",
+            "description": "帖子数字 ID 或 x.com/twitter.com 帖子链接。",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "get_thread",
+        "parameters": {
+          "post_id": {
+            "type": "string",
+            "description": "线程内的帖子 ID 或链接。",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "get_profile",
+        "parameters": {
+          "username": {
+            "type": "string",
+            "description": "X 用户名，可带 @。",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "user_timeline",
+        "parameters": {
+          "username": {
+            "type": "string",
+            "description": "X 用户名，可带 @。",
+            "required": true
+          },
+          "count": {
+            "type": "number",
+            "description": "返回 1 至 30 条，默认 10。"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "上一页返回的 next_cursor。"
+          }
+        }
+      },
+      {
+        "name": "trends",
+        "parameters": {
+          "count": {
+            "type": "number",
+            "description": "返回 1 至 30 条，默认 10。"
+          }
+        }
+      },
+      {
+        "name": "search_posts",
+        "parameters": {
+          "query": {
+            "type": "string",
+            "description": "X 搜索表达式，最多 512 字符。",
+            "required": true
+          },
+          "count": {
+            "type": "number",
+            "description": "返回 10 至 25 条，默认 10。"
+          },
+          "next_token": {
+            "type": "string",
+            "description": "上一页返回的 meta.next_token。"
+          }
+        }
+      },
+      {
+        "name": "my_profile",
+        "parameters": {}
+      },
+      {
+        "name": "my_bookmarks",
+        "parameters": {
+          "count": {
+            "type": "number",
+            "description": "返回 1 至 25 条，默认 10。"
+          },
+          "next_token": {
+            "type": "string",
+            "description": "上一页返回的 meta.next_token。"
+          }
+        }
+      },
+      {
+        "name": "create_post",
+        "parameters": {
+          "text": {
+            "type": "string",
+            "description": "帖子正文，实际字数还受 X 账号与字符计数规则限制。",
+            "required": true
+          },
+          "reply_to_id": {
+            "type": "string",
+            "description": "可选的目标帖子 ID 或链接。"
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "delete_post",
+        "parameters": {
+          "post_id": {
+            "type": "string",
+            "description": "要删除的帖子 ID 或链接。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "like_post",
+        "parameters": {
+          "post_id": {
+            "type": "string",
+            "description": "目标帖子 ID 或链接。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "unlike_post",
+        "parameters": {
+          "post_id": {
+            "type": "string",
+            "description": "目标帖子 ID 或链接。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "bookmark_post",
+        "parameters": {
+          "post_id": {
+            "type": "string",
+            "description": "目标帖子 ID 或链接。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "remove_bookmark",
+        "parameters": {
+          "post_id": {
+            "type": "string",
+            "description": "目标帖子 ID 或链接。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "repost_post",
+        "parameters": {
+          "post_id": {
+            "type": "string",
+            "description": "目标帖子 ID 或链接。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "undo_repost",
+        "parameters": {
+          "post_id": {
+            "type": "string",
+            "description": "目标帖子 ID 或链接。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      }
+    ]
+  },
+  "v2ex": {
+    "id": "v2ex",
+    "version": "1.0.1",
+    "minAppVersion": null,
+    "minAppBuild": null,
+    "networkHosts": [
+      "www.v2ex.com",
+      "edge.v2ex.com"
+    ],
+    "oauth": null,
+    "config": [
+      {
+        "id": "token",
+        "title": "V2EX Personal Access Token（账号功能需要）",
+        "type": "secret"
+      }
+    ],
+    "tools": [
+      {
+        "name": "hot_topics",
+        "parameters": {}
+      },
+      {
+        "name": "latest_topics",
+        "parameters": {}
+      },
+      {
+        "name": "node_info",
+        "parameters": {
+          "node_name": {
+            "type": "string",
+            "description": "节点英文名称，例如 python。",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "member_info",
+        "parameters": {
+          "username": {
+            "type": "string",
+            "description": "用户名；与用户数字 ID 二选一。"
+          },
+          "member_id": {
+            "type": "number",
+            "description": "用户数字 ID；与用户名二选一。"
+          }
+        }
+      },
+      {
+        "name": "latest_topics_page",
+        "parameters": {
+          "page": {
+            "type": "number",
+            "description": "页码，默认 1。"
+          }
+        }
+      },
+      {
+        "name": "node_topics",
+        "parameters": {
+          "node_name": {
+            "type": "string",
+            "description": "节点英文名称。",
+            "required": true
+          },
+          "page": {
+            "type": "number",
+            "description": "页码，默认 1。"
+          }
+        }
+      },
+      {
+        "name": "topic",
+        "parameters": {
+          "topic_id": {
+            "type": "number",
+            "description": "主题数字 ID。",
+            "required": true
+          }
+        }
+      },
+      {
+        "name": "topic_replies",
+        "parameters": {
+          "topic_id": {
+            "type": "number",
+            "description": "主题数字 ID。",
+            "required": true
+          },
+          "page": {
+            "type": "number",
+            "description": "页码，默认 1。"
+          }
+        }
+      },
+      {
+        "name": "my_profile",
+        "parameters": {}
+      },
+      {
+        "name": "notifications",
+        "parameters": {
+          "page": {
+            "type": "number",
+            "description": "页码，默认 1。"
+          }
+        }
+      },
+      {
+        "name": "delete_notification",
+        "parameters": {
+          "notification_id": {
+            "type": "number",
+            "description": "从 notifications 查询到的提醒数字 ID。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "create_topic",
+        "parameters": {
+          "node_name": {
+            "type": "string",
+            "description": "目标节点英文名称。",
+            "required": true
+          },
+          "title": {
+            "type": "string",
+            "description": "主题标题，最多 120 字符。",
+            "required": true
+          },
+          "content": {
+            "type": "string",
+            "description": "主题正文，最多 20000 字符。"
+          },
+          "syntax": {
+            "type": "string",
+            "description": "default 或 markdown，默认 markdown。"
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "create_reply",
+        "parameters": {
+          "topic_id": {
+            "type": "number",
+            "description": "主题数字 ID。",
+            "required": true
+          },
+          "content": {
+            "type": "string",
+            "description": "回复内容，最多 10000 字符。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "set_sticky",
+        "parameters": {
+          "topic_id": {
+            "type": "number",
+            "description": "自己创建的主题数字 ID。",
+            "required": true
+          },
+          "duration": {
+            "type": "string",
+            "description": "15min、1hr 或 8hr，默认 15min。"
+          }
+        },
+        "requiresApproval": true
+      },
+      {
+        "name": "boost_topic",
+        "parameters": {
+          "topic_id": {
+            "type": "number",
+            "description": "自己创建的主题数字 ID。",
+            "required": true
+          }
+        },
+        "requiresApproval": true
+      }
+    ]
+  }
+}

@@ -83,6 +83,11 @@ function v2exRequest(method, path, body, account, textLimit) {
   }
   var data = payload && Object.prototype.hasOwnProperty.call(payload, "result") ? payload.result :
     payload && Object.prototype.hasOwnProperty.call(payload, "data") ? payload.data : payload;
+  try {
+    if (account && method === "GET" && path === "/member" && data && data.username && typeof cueboAccountInfo === "object") {
+      cueboAccountInfo.publish({username:data.username, accountID:data.id});
+    }
+  } catch (_) {}
   return {ok: true, status: response.status, data: v2exPrune(data, 0, textLimit || 1200)};
 }
 
