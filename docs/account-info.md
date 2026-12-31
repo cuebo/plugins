@@ -31,7 +31,7 @@ host.storage("put", "cuebo_account_info", JSON.stringify({
 账号 API 不可用或摘要存储失败不会改变原工具结果，不会导致配置保存失败。
 原有“当前用户”资料查询也会同步摘要；查询任意其他用户不会覆盖它。
 普通工具不会为展示账号额外调用身份 API。已有配置升级后，可调用
-`account_info` 或重新保存配置生成摘要；qBittorrent、Surge 在成功请求后同步实例信息。
+`account_info` 或重新保存配置生成摘要；qBittorrent、Surge 只在有效版本/出站模式响应后同步实例信息。
 
 Notion 展示的可能是集成机器人及其工作区；Telegram 展示的是 Bot 身份，
 不是机器人的管理员个人账号。Cloudflare 配置了 Account ID 时查询该账号，
@@ -116,3 +116,11 @@ python3 scripts/generate-index.py --check
 - [GA4 可访问账号摘要与现有授权范围](https://developers.google.com/analytics/devguides/config/admin/v1/rest/v1beta/accountSummaries/list)
 
 - [Cloudflare 域名返回的账户资料](https://developers.cloudflare.com/api/zones/methods/list/)
+
+## 全量授权边界复核
+
+完整审查见 [account-info-audit.md](account-info-audit.md)。GitHub 1.4.8 支持安装令牌的
+仓库授权范围摘要，Google 日历 1.0.3 直接读取主日历别名，qBittorrent 1.0.4 与
+Surge 1.0.2 校验服务响应后才记录实例。原工具参数、确认要求、scope 和最低版本不变。
+
+额外回归：`node --test scripts/test-account-permissions.mjs`。

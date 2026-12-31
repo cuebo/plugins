@@ -17,7 +17,7 @@ const fixtures = {
   cloudflare: {response:{success:true,result:{id:'a'.repeat(32),name:'Cloud account',access_token:secret}}, field:'workspace', expected:'Cloud account'},
   v2ex: {response:{success:true,result:{id:123,username:'current-v2ex',token:secret}}, field:'username', expected:'current-v2ex'},
   twitter: {response:{data:{id:'123',username:'current-x',name:'Current X',access_token:secret}}, field:'username', expected:'current-x'},
-  'google-calendar': {response:{items:[{id:'foreign@example.com',primary:false,accessRole:'owner'},{id:'current@example.com',primary:true,accessRole:'owner',summary:'Primary'}]},field:'email',expected:'current@example.com'},
+  'google-calendar': {response:{id:'current@example.com',primary:true,accessRole:'owner',summary:'Primary'},field:'email',expected:'current@example.com'},
   'telegram-groups': {response:{ok:true,result:{id:123,is_bot:true,username:'current_bot',first_name:'Current Bot',token:secret}},field:'username',expected:'current_bot'},
   qbittorrent: {response:'v5.2.0',field:'workspace',expected:'https://nas.example.com:8443'},
   surge: {response:{mode:'rule'},field:'workspace',expected:'http://127.0.0.1:6171'},

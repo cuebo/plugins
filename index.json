@@ -67,7 +67,7 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/github.png",
-      "version": "1.4.7",
+      "version": "1.4.8",
       "path": "github",
       "toolCount": 13,
       "networkHosts": [
@@ -85,7 +85,7 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/google-calendar.png",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "path": "google-calendar",
       "toolCount": 8,
       "networkHosts": [
@@ -179,7 +179,7 @@
         }
       },
       "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/qbittorrent.png",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "path": "qbittorrent",
       "toolCount": 11,
       "networkHosts": [],
@@ -249,7 +249,7 @@
         }
       },
       "iconURL": null,
-      "version": "1.0.1",
+      "version": "1.0.2",
       "path": "surge",
       "toolCount": 9,
       "networkHosts": [

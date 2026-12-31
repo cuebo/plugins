@@ -31,7 +31,7 @@ function surgeCall(method, path, body) {
     var message = data && (data.error || data.message);
     throw new Error("Surge 请求失败（HTTP " + response.status + "）" + (message ? "：" + String(message).slice(0, 160) : ""));
   }
-  try { if (typeof cueboSurgeAccount === "function") cueboSurgeAccount(config); } catch (_) {}
+  try { if (method === "GET" && path === "/v1/outbound" && typeof cueboSurgeOutbound === "function" && cueboSurgeOutbound(data)) cueboSurgeAccount(config); } catch (_) {}
   return data;
 }
 

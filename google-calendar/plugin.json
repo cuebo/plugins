@@ -3,7 +3,7 @@
   "name": "Google 日历",
   "description": "查看日程和忙闲状态，确认后创建或修改日程。",
   "pe": "仅按用户要求使用 Google Calendar。写入或删除前说明目标和影响，App 会逐次请求批准。遇到权限不足或配额限制要如实说明。 查看当前绑定账号或服务实例时用 account_info；它只读取公开身份摘要，不增加授权范围。",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "minAppVersion": "1.1",
   "iconURL": "https://raw.githubusercontent.com/cuebo/plugins/main/icons/google-calendar.png",
   "files": {
